@@ -1,0 +1,1363 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Life Hub" />
+  <meta name="theme-color" content="#007AFF" />
+  <title>Life Hub</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'] },
+          colors: {
+            apple: {
+              blue: '#007AFF',
+              darkBg: '#0B0B0F',
+              darkCard: '#15151C',
+              darkElevated: '#1E1E28'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; }
+    .safe-pb { padding-bottom: env(safe-area-inset-bottom, 12px); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-900 dark:bg-apple-darkBg dark:text-slate-100 min-h-screen transition-colors duration-200">
+  <div id="app" class="flex min-h-screen">
+    <!-- Desktop / iPad Sidebar -->
+    <aside class="hidden lg:flex flex-col w-64 shrink-0 border-r border-slate-200/80 dark:border-white/10 bg-white/80 dark:bg-apple-darkCard/80 backdrop-blur-xl p-4 sticky top-0 h-screen overflow-y-auto">
+      <div class="flex items-center gap-3 px-2 py-2 mb-4">
+        <div id="sidebar-avatar" class="w-9 h-9 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 text-white flex items-center justify-center font-bold shadow-sm overflow-hidden shrink-0">LH</div>
+        <div class="min-w-0">
+          <h1 class="font-bold text-sm tracking-tight">Life Hub</h1>
+          <p id="sidebar-nickname" class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Personal OS • v2.0</p>
+        </div>
+      </div>
+
+      <nav class="space-y-4 text-sm flex-1" id="sidebar-nav"></nav>
+
+      <div class="pt-4 mt-4 border-t border-slate-200/70 dark:border-white/10 space-y-2">
+        <div class="flex items-center justify-between px-2">
+          <span class="text-xs text-slate-500 dark:text-slate-400">Appearance</span>
+          <div class="inline-flex rounded-xl bg-slate-100 dark:bg-apple-darkElevated p-0.5 text-xs">
+            <button onclick="setTheme('light')" id="theme-btn-light" class="px-2 py-1 rounded-lg">☀️</button>
+            <button onclick="setTheme('dark')" id="theme-btn-dark" class="px-2 py-1 rounded-lg">🌙</button>
+            <button onclick="setTheme('system')" id="theme-btn-system" class="px-2 py-1 rounded-lg">Auto</button>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Top Header -->
+      <header class="sticky top-0 z-30 bg-slate-100/85 dark:bg-apple-darkBg/85 backdrop-blur-xl border-b border-slate-200/60 dark:border-white/5 px-4 lg:px-8 py-3">
+        <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div id="header-avatar" class="lg:hidden w-8 h-8 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 text-white flex items-center justify-center font-bold text-xs overflow-hidden shrink-0">LH</div>
+            <div>
+              <h2 id="header-greeting" class="text-base sm:text-lg font-bold tracking-tight">Welcome</h2>
+              <p id="header-date" class="text-xs text-slate-500 dark:text-slate-400"></p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <div class="hidden sm:inline-flex p-1 rounded-2xl bg-slate-200/70 dark:bg-apple-darkElevated text-xs font-semibold" id="period-switcher">
+              <button onclick="setPeriod('today')" data-period="today" class="px-3 py-1 rounded-xl">Today</button>
+              <button onclick="setPeriod('week')" data-period="week" class="px-3 py-1 rounded-xl">Week</button>
+              <button onclick="setPeriod('month')" data-period="month" class="px-3 py-1 rounded-xl">Month</button>
+              <button onclick="setPeriod('year')" data-period="year" class="px-3 py-1 rounded-xl">Year</button>
+            </div>
+            <button onclick="openQuickModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl bg-apple-blue hover:bg-blue-600 text-white text-xs font-semibold shadow-sm transition active:scale-95">
+              <i data-lucide="plus" class="w-4 h-4"></i><span>Quick Add</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Content Container -->
+      <main id="main-container" class="flex-1 max-w-6xl w-full mx-auto px-4 lg:px-8 py-5 pb-24 lg:pb-10"></main>
+    </div>
+  </div>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/90 dark:bg-apple-darkCard/90 backdrop-blur-xl border-t border-slate-200/80 dark:border-white/10 safe-pb">
+    <div class="grid grid-cols-5 h-16 items-center text-[11px] font-medium" id="mobile-nav"></div>
+  </nav>
+
+  <!-- Quick Add Modal -->
+  <div id="quick-modal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/40 backdrop-blur-sm p-0 sm:p-4">
+    <div class="bg-white dark:bg-apple-darkCard w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl border border-slate-200/70 dark:border-white/10">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-bold text-base">Quick Entry</h3>
+        <button onclick="closeQuickModal()" class="p-1.5 rounded-full hover:bg-slate-100 dark:hover:bg-white/10"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="grid grid-cols-2 gap-2.5 text-sm">
+        <button onclick="closeQuickModal(); setView('work')" class="p-3.5 rounded-2xl bg-slate-50 dark:bg-apple-darkElevated hover:bg-blue-50 dark:hover:bg-blue-500/10 flex items-center gap-2.5 font-medium"><i data-lucide="clock" class="w-4 h-4 text-apple-blue"></i>Log Shift / OT</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed bottom-20 lg:bottom-6 left-1/2 -translate-x-1/2 z-[110] px-4 py-2.5 rounded-2xl bg-slate-900/90 dark:bg-white/95 text-white dark:text-slate-900 text-xs font-semibold shadow-lg backdrop-blur-md transition-opacity"></div>
+
+  <!-- Privacy PIN / Passkey / OTP Lock Overlay -->
+  <div id="pin-overlay" class="hidden fixed inset-0 z-[100] bg-slate-100 dark:bg-apple-darkBg flex items-center justify-center p-4">
+    <div class="w-full max-w-xs rounded-3xl bg-white dark:bg-apple-darkCard border border-slate-200/80 dark:border-white/10 p-6 shadow-2xl text-center space-y-4">
+      <div class="w-12 h-12 mx-auto rounded-2xl bg-apple-blue/10 text-apple-blue flex items-center justify-center">
+        <i data-lucide="shield-check" class="w-6 h-6"></i>
+      </div>
+      <div>
+        <h3 class="font-bold text-base">Life Hub Locked</h3>
+        <p class="text-xs text-slate-500 mt-1">Sign in with PIN, Passkey, or OTP</p>
+      </div>
+      <form onsubmit="unlockWithPin(event)" class="space-y-3">
+        <input id="pin-unlock-input" type="password" inputmode="numeric" maxlength="4" pattern="\d{4}" required placeholder="••••" class="w-full text-center tracking-[0.5em] text-lg font-bold p-3 rounded-2xl bg-slate-50 dark:bg-apple-darkElevated border border-slate-200/80 dark:border-white/10" />
+        <p id="pin-error" class="hidden text-xs text-rose-500 font-semibold">Incorrect PIN. Try again.</p>
+        <button type="submit" class="w-full py-2.5 rounded-2xl bg-apple-blue text-white text-xs font-semibold">Unlock with PIN</button>
+      </form>
+      <div class="grid grid-cols-2 gap-2 pt-1">
+        <button onclick="unlockWithPasskey()" class="py-2 rounded-xl bg-slate-100 dark:bg-apple-darkElevated text-xs font-semibold flex items-center justify-center gap-1.5">
+          <i data-lucide="fingerprint" class="w-3.5 h-3.5"></i>Passkey
+        </button>
+        <button onclick="sendDemoOtp()" class="py-2 rounded-xl bg-slate-100 dark:bg-apple-darkElevated text-xs font-semibold flex items-center justify-center gap-1.5">
+          <i data-lucide="key-round" class="w-3.5 h-3.5"></i>Send OTP
+        </button>
+      </div>
+      <form id="otp-form" onsubmit="verifyDemoOtp(event)" class="hidden space-y-2 pt-2 border-t border-slate-200/70 dark:border-white/10">
+        <input id="otp-input" type="text" inputmode="numeric" maxlength="6" placeholder="6-digit OTP" required class="w-full text-center tracking-[0.3em] text-sm font-bold p-2.5 rounded-xl bg-slate-50 dark:bg-apple-darkElevated border border-slate-200/80 dark:border-white/10" />
+        <button type="submit" class="w-full py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold">Verify OTP</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'pk_life_hub_v1';
+    const todayStr = () => new Date().toISOString().slice(0, 10);
+
+    const DEFAULT_STATE = {
+      profileName: 'Friend',
+      profilePhoto: null,
+      theme: 'system',
+      activeView: 'dashboard',
+      period: 'month',
+      currency: 'SGD',
+      fxRate: 3.30,
+      otHourlyRate: 18,
+      otMultiplier: 1.5,
+      assistantRange: 'week',
+      customizeMode: false,
+      pinHash: null,
+      passkeyId: null,
+      isLocked: false,
+      gasSyncUrl: '',
+      dashboardCards: [
+        { id: 'work_ot', title: 'Work & OT Pulse', visible: true },
+        { id: 'commute', title: 'JB–SG Commute', visible: true },
+        { id: 'finance', title: 'Financial Overview', visible: true },
+        { id: 'fitness_habits', title: 'Gym, Yoga & Habits', visible: true },
+        { id: 'assistant', title: 'Life Assistant Insight', visible: true },
+        { id: 'reminders', title: 'Upcoming Commitments', visible: true }
+      ],
+      workLogs: [],
+      commuteLogs: [],
+      fitnessLogs: [],
+      wellnessLogs: [],
+      evoltLogs: [],
+      habits: [
+        { id: 'h1', name: 'Morning Hydration', group: 'Morning', active: true },
+        { id: 'h2', name: 'Stretch / Mobility', group: 'Evening', active: true }
+      ],
+      habitLogs: {},
+      financeLogs: [],
+      financeGoals: [],
+      plannerItems: [],
+      learningItems: [],
+      journalEntries: []
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
+        const parsed = JSON.parse(raw);
+        return { ...JSON.parse(JSON.stringify(DEFAULT_STATE)), ...parsed };
+      } catch (e) {
+        return JSON.parse(JSON.stringify(DEFAULT_STATE));
+      }
+    }
+
+    let state = loadState();
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    function setTheme(mode) {
+      state.theme = mode;
+      saveState();
+      applyTheme();
+    }
+
+    function applyTheme() {
+      const root = document.documentElement;
+      const isDark = state.theme === 'dark' || (state.theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      root.classList.toggle('dark', isDark);
+      ['light', 'dark', 'system'].forEach(m => {
+        const btn = document.getElementById(`theme-btn-${m}`);
+        if (btn) btn.className = `px-2 py-1 rounded-lg transition ${state.theme === m ? 'bg-white dark:bg-apple-darkCard shadow text-slate-900 dark:text-white font-semibold' : 'text-slate-500'}`;
+      });
+    }
+
+    function setView(view) {
+      state.activeView = view;
+      saveState();
+      renderNav();
+      renderMainView();
+      lucide.createIcons();
+    }
+
+    function setPeriod(period) {
+      state.period = period;
+      saveState();
+      updatePeriodButtons();
+      renderMainView();
+      lucide.createIcons();
+    }
+
+    function updatePeriodButtons() {
+      document.querySelectorAll('#period-switcher button').forEach(btn => {
+        const active = btn.dataset.period === state.period;
+        btn.className = `px-3 py-1 rounded-xl transition ${active ? 'bg-white dark:bg-apple-darkCard shadow text-slate-900 dark:text-white' : 'text-slate-500 dark:text-slate-400'}`;
+      });
+    }
+
+    function setCurrency(currency) {
+      state.currency = currency;
+      saveState();
+      renderMainView();
+      lucide.createIcons();
+    }
+
+    function openQuickModal() { document.getElementById('quick-modal').classList.remove('hidden'); lucide.createIcons(); }
+    function closeQuickModal() { document.getElementById('quick-modal').classList.add('hidden'); }
+
+    function timeToMins(t) {
+      if (!t || !t.includes(':')) return 0;
+      const [h, m] = t.split(':').map(Number);
+      return (h || 0) * 60 + (m || 0);
+    }
+
+    function exportCSV(filename, rows) {
+      if (!rows || !rows.length) { showToast('No records to export yet.'); return; }
+      const headers = Object.keys(rows[0]);
+      const csv = [headers.join(','), ...rows.map(r => headers.map(h => `"${String(r[h] ?? '').replace(/"/g, '""')}"`).join(','))].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = filename; a.click();
+      URL.revokeObjectURL(url);
+      showToast(`Exported ${filename}`);
+    }
+
+    function renderHeader() {
+      const hr = new Date().getHours();
+      const greet = hr < 12 ? 'Good morning' : hr < 18 ? 'Good afternoon' : 'Good evening';
+      const name = state.profileName || 'Friend';
+      document.getElementById('header-greeting').textContent = `${greet}, ${name}`;
+      document.getElementById('header-date').textContent = new Date().toLocaleDateString('en-MY', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+      const sidebarNick = document.getElementById('sidebar-nickname');
+      if (sidebarNick) sidebarNick.textContent = `${name} • v2.0`;
+      const initials = name.trim().slice(0, 2).toUpperCase() || 'LH';
+      const avatarHtml = state.profilePhoto
+        ? `<img src="${state.profilePhoto}" alt="${name}" class="w-full h-full object-cover" />`
+        : initials;
+      const sa = document.getElementById('sidebar-avatar');
+      const ha = document.getElementById('header-avatar');
+      if (sa) sa.innerHTML = avatarHtml;
+      if (ha) ha.innerHTML = avatarHtml;
+      updatePeriodButtons();
+    }
+
+    const NAV_GROUPS = [
+      { label: 'Overview', items: [
+        { id: 'dashboard', label: 'Dashboard', icon: 'layout-grid' },
+        { id: 'assistant', label: 'Life Assistant', icon: 'sparkles' }
+      ]},
+      { label: 'Time & Work', items: [
+        { id: 'work', label: 'Work & OT', icon: 'clock' },
+        { id: 'commute', label: 'Commute Tracker', icon: 'car' },
+        { id: 'planner', label: 'Personal Planner', icon: 'calendar-check' }
+      ]},
+      { label: 'Body & Mind', items: [
+        { id: 'fitness', label: 'Gym & Yoga', icon: 'dumbbell' },
+        { id: 'wellness', label: 'Health & Evolt', icon: 'heart-pulse' },
+        { id: 'habits', label: 'Habits & Routines', icon: 'check-circle-2' }
+      ]},
+      { label: 'Money & Growth', items: [
+        { id: 'finance', label: 'Finances', icon: 'wallet' },
+        { id: 'learning', label: 'Learning & Goals', icon: 'graduation-cap' },
+        { id: 'journal', label: 'Personal Journal', icon: 'book-open' }
+      ]},
+      { label: 'System', items: [
+        { id: 'settings', label: 'Apple Sync & Backup', icon: 'settings' }
+      ]}
+    ];
+
+    function renderNav() {
+      document.getElementById('sidebar-nav').innerHTML = NAV_GROUPS.map(g => `
+        <div>
+          <p class="px-2.5 mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">${g.label}</p>
+          <div class="space-y-0.5">
+            ${g.items.map(i => `
+              <button onclick="setView('${i.id}')" class="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-left transition ${state.activeView === i.id ? 'bg-apple-blue text-white shadow-sm font-semibold' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5'}">
+                <i data-lucide="${i.icon}" class="w-4 h-4"></i><span>${i.label}</span>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `).join('');
+
+      const mobileTabs = [
+        { id: 'dashboard', label: 'Home', icon: 'layout-grid' },
+        { id: 'work', label: 'Work', icon: 'clock' },
+        { id: 'fitness', label: 'Wellness', icon: 'dumbbell' },
+        { id: 'finance', label: 'Finance', icon: 'wallet' },
+        { id: 'more', label: 'More', icon: 'menu' }
+      ];
+      document.getElementById('mobile-nav').innerHTML = mobileTabs.map(t => {
+        const active = state.activeView === t.id || (t.id === 'more' && ['assistant','commute','planner','wellness','habits','learning','journal','settings'].includes(state.activeView));
+        return `
+          <button onclick="setView('${t.id}')" class="flex flex-col items-center justify-center gap-1 ${active ? 'text-apple-blue' : 'text-slate-500 dark:text-slate-400'}">
+            <i data-lucide="${t.icon}" class="w-5 h-5"></i><span>${t.label}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderMainView() {
+      const c = document.getElementById('main-container');
+      switch (state.activeView) {
+        case 'dashboard': c.innerHTML = renderDashboardView(); break;
+        case 'work': c.innerHTML = renderWorkView(); break;
+        case 'commute': c.innerHTML = renderCommuteView(); break;
+        case 'fitness': c.innerHTML = renderFitnessView(); break;
+        case 'wellness': c.innerHTML = renderWellnessView(); break;
+        case 'habits': c.innerHTML = renderHabitsView(); break;
+        case 'finance': c.innerHTML = renderFinanceView(); break;
+        case 'planner': c.innerHTML = renderPlannerView(); break;
+        case 'learning': c.innerHTML = renderLearningView(); break;
+        case 'journal': c.innerHTML = renderJournalView(); break;
+        case 'assistant': c.innerHTML = renderAssistantView(); break;
+        case 'settings': c.innerHTML = renderSettingsView(); break;
+        case 'more': c.innerHTML = renderMoreView(); break;
+        default: c.innerHTML = renderDashboardView();
+      }
+    }
+
+    // DASHBOARD
+    function toggleCustomize() { state.customizeMode = !state.customizeMode; saveState(); renderMainView(); lucide.createIcons(); }
+    function toggleCardVisibility(id) {
+      const card = state.dashboardCards.find(x => x.id === id);
+      if (card) card.visible = !card.visible;
+      saveState(); renderMainView(); lucide.createIcons();
+    }
+    function moveCard(id, dir) {
+      const idx = state.dashboardCards.findIndex(x => x.id === id);
+      const target = idx + dir;
+      if (target < 0 || target >= state.dashboardCards.length) return;
+      [state.dashboardCards[idx], state.dashboardCards[target]] = [state.dashboardCards[target], state.dashboardCards[idx]];
+      saveState(); renderMainView(); lucide.createIcons();
+    }
+
+    function renderDashboardView() {
+      const visibleCards = state.dashboardCards.filter(c => state.customizeMode || c.visible);
+      return `
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Showing <span class="uppercase font-bold text-slate-700 dark:text-slate-200">${state.period}</span> overview</p>
+            <button onclick="toggleCustomize()" class="text-xs font-semibold px-3 py-1.5 rounded-xl bg-white dark:bg-apple-darkCard border border-slate-200/80 dark:border-white/10 hover:bg-slate-50">
+              ${state.customizeMode ? 'Done' : 'Customize'}
+            </button>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            ${visibleCards.map((card, i) => `
+              <section class="rounded-3xl bg-white dark:bg-apple-darkCard border border-slate-200/70 dark:border-white/10 p-5 shadow-sm flex flex-col justify-between ${card.visible ? '' : 'opacity-50'}">
+                <div class="flex items-center justify-between mb-3">
+                  <h3 class="font-bold text-sm tracking-tight">${card.title}</h3>
+                  ${state.customizeMode ? `
+                    <div class="flex items-center gap-1">
+                      <button onclick="moveCard('${card.id}', -1)" class="p-1 rounded-lg bg-slate-100 dark:bg-white/10">↑</button>
+                      <button onclick="moveCard('${card.id}', 1)" class="p-1 rounded-lg bg-slate-100 dark:bg-white/10">↓</button>
+                      <button onclick="toggleCardVisibility('${card.id}')" class="px-2 py-1 rounded-lg text-[11px] bg-slate-100 dark:bg-white/10">${card.visible ? 'Hide' : 'Show'}</button>
+                    </div>
+                  ` : ''}
+                </div>
+                ${renderCardBody(card.id)}
+              </section>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderCardBody(id) {
+      switch (id) {
+        case 'work_ot': {
+          const totalOtMins = state.workLogs.reduce((s, w) => s + (Number(w.otActualMins) || 0), 0);
+          const lateCount = state.workLogs.filter(w => (Number(w.latenessMins) || 0) > 0).length;
+          const otPay = state.workLogs.reduce((s, w) => s + (Number(w.estimatedOtPay) || 0), 0);
+          return `
+            <div class="grid grid-cols-3 gap-2 text-center">
+              <div class="p-3 rounded-2xl bg-slate-50 dark:bg-apple-darkElevated"><p class="text-[11px] text-slate-500">OT Hours</p><p class="text-lg font-bold">${(totalOtMins/60).toFixed(1)}h</p></div>
+              <div class="p-3 rounded-2xl bg-slate-50 dark:bg-apple-darkElevated"><p class="text-[11px] text-slate-500">Est. Pay</p><p class="text-lg font-bold text-apple-blue">${state.currency} ${otPay.toFixed(0)}</p></div>
+              <div class="p-3 rounded-2xl bg-slate-50 dark:bg-apple-darkElevated"><p class="text-[11px] text-slate-500">Late Days</p><p class="text-lg font-bold ${lateCount > 0 ? 'text-rose-500' : 'text-emerald-500'}">${lateCount}</p></div>
+            </div>
+            <button onclick="setView('work')" class="mt-3 text-xs font-semibold text-apple-blue hover:underline text-left">Manage Work & OT →</button>
+          `;
+        }
+        case 'commute': {
+          const count = state.commuteLogs.length;
+          const avg = count ? Math.round(state.commuteLogs.reduce((s, c) => s + (Number(c.durationMins) || 0), 0) / count) : 0;
+          const latest = state.commuteLogs[0];
+          return `
+            <div class="flex items-center justify-between p-3 rounded-2xl bg-slate-50 dark:bg-apple-darkElevated">
+              <div><p class="text-[11px] text-slate-500">Average JB–SG</p><p class="text-xl font-bold">${avg ? avg + ' mins' : 'No trips yet'}</p></div>
+              <div class="text-right"><p class="text-[11px] text-slate-500">Latest</p><p class="text-xs font-semibold">${latest ? latest.checkpoint + ' • ' + latest.durationMins + 'm' : '—'}</p></div>
+            </div>
+            <button onclick="setView('commute')" class="mt-3 text-xs font-semibold text-apple-blue hover:underline text-left">Open Commute Tracker →</button>
+          `;
+        }
+        case 'finance': {
+          const calc = (cur) => {
+            const inc = state.financeLogs.filter(f => f.currency === cur && f.type === 'Income').reduce((s, f) => s + Number(f.amount || 0), 0);
+            const exp = state.financeLogs.filter(f => f.currency === cur && f.type !== 'Income').reduce((s, f) => s + Number(f.amount || 0), 0);
+            return { inc, exp, bal: inc - exp };
+          };
+          const sgd = calc('SGD');
+          const myr = calc('MYR');
+          const active = state.currency === 'SGD' ? sgd : myr;
+          const conv = state.currency === 'SGD' ? (myr.bal / state.fxRate) : (sgd.bal * state.fxRate);
+          return `
+            <div class="space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] text-slate-500">1 SGD = ${state.fxRate.toFixed(2)} MYR</span>
+                <div class="inline-flex p-0.5 rounded-xl bg-slate-100 dark:bg-apple-darkElevated text-xs font-semibold">
+                  <button onclick="setCurrency('SGD')" class="px-2.5 py-1 rounded-lg ${state.currency === 'SGD' ? 'bg-white dark:bg-apple-darkCard shadow text-apple-blue' : 'text-slate-500'}">SGD</button>
+                  <button onclick="setCurrency('MYR')" class="px-2.5 py-1 rounded-lg ${state.currency === 'MYR' ? 'bg-white dark:bg-apple-darkCard shadow text-apple-blue' : 'text-slate-500'}">MYR</button>
+                </div>
+              </div>
+              <div class="p-3.5 rounded-2xl bg-gradient-to-br from-blue-500/10 to-indigo-500/10 border border-blue-500/15">
+                <p class="text-[11px] text-slate-500 dark:text-slate-400">Net Balance (${state.currency})</p>
+                <p class="text-2xl font-bold">${state.currency} ${(active.bal + conv).toFixed(2)}</p>
+              </div>
+              <div class="grid grid-cols-2 gap-2 text-xs">
+                <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-apple-darkElevated"><p class="text-slate-500">Singapore (SGD)</p><p class="font-bold">SGD ${sgd.bal.toFixed(2)}</p></div>
+                <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-apple-darkElevated"><p class="text-slate-500">Malaysia (MYR)</p><p class="font-bold">MYR ${myr.bal.toFixed(2)}</p></div>
+              </div>
+            </div>
+          `;
+        }
+        case 'fitness_habits': {
+          const attended = state.fitnessLogs.filter(f => f.status === 'Attended').length;
+          const rest = state.fitnessLogs.filter(f => f.activityType === 'Planned Rest' || f.activityType === 'Recovery').length;
+          const todayKey = todayStr();
+          const doneHabits = state.habits.filter(h => state.habitLogs[`${todayKey}_${h.id}`]).length;
+          const pct = state.habits.length ? Math.round((doneHabits / state.habits.length) * 100) : 0;
+          return `
+            <div class="grid grid-cols-3 gap-2 text-center">
+              <div class="p-3 rounded-2xl bg-slate-50 dark:bg-apple-darkElevated"><p class="text-[11px] text-slate-500">Attended</p><p class="text-lg font-bold text-emerald-500">${attended}</p></div>
+              <div class="p-3 rounded-2xl bg-slate-50 dark:bg-apple-darkElevated"><p class="text-[11px] text-slate-500">Rest Days</p><p class="text-lg font-bold">${rest}</p></div>
+              <div class="p-3 rounded-2xl bg-slate-50 dark:bg-apple-darkElevated"><p class="text-[11px] text-slate-500">Habits</p><p class="text-lg font-bold text-apple-blue">${pct}%</p></div>
+            </div>
+            <button onclick="setView('fitness')" class="mt-3 text-xs font-semibold text-apple-blue hover:underline text-left">Open Gym & Yoga →</button>
+          `;
+        }
+        case 'assistant': {
+          const ins = generateLifeInsights('week');
+          const top = ins.patterns[0] || { title: 'Waiting for data', body: 'Start logging work, commute, gym, or finance entries to unlock live rule-based insights.' };
+          return `
+            <div class="p-3.5 rounded-2xl bg-gradient-to-br from-blue-500/10 to-purple-500/10 border border-blue-500/20">
+              <p class="text-xs font-semibold text-apple-blue mb-1">${top.title}</p>
+              <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">${top.body}</p>
+            </div>
+            <button onclick="setView('assistant')" class="mt-3 text-xs font-semibold text-apple-blue hover:underline text-left">Open Life Assistant →</button>
+          `;
+        }
+        case 'reminders': {
+          const pending = state.plannerItems.filter(p => p.status !== 'Completed').slice(0, 3);
+          return pending.length === 0
+            ? `<p class="text-xs text-slate-500 py-3">No pending commitments yet.</p><button onclick="setView('planner')" class="text-xs font-semibold text-apple-blue hover:underline text-left">Open Planner →</button>`
+            : `<ul class="space-y-1.5 text-xs">${pending.map(p => `<li class="flex justify-between p-2 rounded-xl bg-slate-50 dark:bg-apple-darkElevated"><span>${p.title}</span><span class="text-slate-400">${p.date || ''}</span></li>`).join('')}</ul>`;
+        }
+      }
+    }
+
+    // WORK & OT
+    function addWorkLog(e) {
+      e.preventDefault();
+      const f = e.target;
+      const schedIn = timeToMins(f.schedStart.value);
+      const actIn = timeToMins(f.actualIn.value);
+      const latenessMins = Math.max(0, actIn - schedIn);
+      const otActualMins = f.otStart.value && f.otEnd.value ? Math.max(0, timeToMins(f.otEnd.value) - timeToMins(f.otStart.value)) : 0;
+      const estimatedOtPay = (otActualMins / 60) * state.otHourlyRate * state.otMultiplier;
+      state.workLogs.unshift({
+        id: Date.now().toString(),
+        date: f.date.value,
+        schedStart: f.schedStart.value,
+        actualIn: f.actualIn.value,
+        actualOut: f.actualOut.value,
+        latenessMins,
+        otActualMins,
+        estimatedOtPay: Number(estimatedOtPay.toFixed(2)),
+        notes: f.notes.value
+      });
+      saveState(); renderMainView(); lucide.createIcons(); showToast('Shift saved');
+    }
+    function deleteWorkLog(id) { state.workLogs = state.workLogs.filter(x => x.id !== id); saveState(); renderMainView(); lucide.createIcons(); }
+
+    function renderWorkView() {
+      return `
+        <div class="space-y-5">
+          <div class="flex items-center justify-between">
+            <h2 class="text-xl font-bold tracking-tight">Work & Attendance</h2>
+            <button onclick="exportCSV('pk_work_logs.csv', state.workLogs)" class="text-xs font-semibold px-3 py-1.5 rounded-xl bg-white dark:bg-apple-darkCard border border-slate-200/80 dark:border-white/10">Export CSV</button>
+          </div>
+          <form onsubmit="addWorkLog(event)" class="rounded-3xl bg-white dark:bg-apple-darkCard border border-slate-200/70 dark:border-white/10 p-5 grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
+            <input type="date" name="date" value="${todayStr()}" required class="p-2.5 rounded-xl bg-slate-50 dark:bg-apple-darkElevated border border-slate-200/70 dark:border-white/10" />
+            <input type="time" name="schedStart" value="08:30" required class="p-2.5 rounded-xl bg-slate-50 dark:bg-apple-darkElevated border border-slate-200/70 dark:border-white/10" title="Scheduled Start" />
+            <input type="time" name="actualIn" value="08:30" required class="p-2.5 rounded-xl bg-slate-50 dark:bg-apple-darkElevated border border-slate-200/70 dark:border-white/10" title="Actual Clock-In" />
+            <input type="time" name="actualOut" value="17:30" required class="p-2.5 rounded-xl bg-slate-50 dark:bg-apple-darkElevated border border-slate-200/70 dark:border-white/10" title="Actual Clock-Out" />
+            <input type="time" name="otStart" class="p-2.5 rounded-xl bg-slate-50 dark:bg-apple-darkElevated border border-slate-200/70 dark:border-white/10" title="OT Start" />
+            <input type="time" name="otEnd" class="p-2.5 rounded-xl bg-slate-50 dark:bg-apple-darkElevated border border-slate-200/70 dark:border-white/10" title="OT End" />
+            <input type="text" name="notes" placeholder="Notes / Screenshot ref" class="p-2.5 rounded-xl bg-slate-50 dark:bg-apple-darkElevated border border-slate-200/70 dark:border-white/10" />
+            <button type="submit" class="p-2.5 rounded-xl bg-apple-blue text-white font-semibold">Save Shift</button>
+          </form>
+          <div class="rounded-3xl bg-white dark:bg-apple-darkCard border border-slate-200/70 dark:border-white/10 p-4 space-y-2">
+            ${state.workLogs.length === 0 ? '<p class="text-xs text-slate-500 text-center py-6">No shifts logged yet.</p>' : state.workLogs.map(w => `
+              <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-2xl bg-slate-50 dark:bg-apple-darkElevated text-xs">
+                <div><p class="font-bold">${w.date} • ${w.actualIn}–${w.actualOut}</p><p class="text-slate-500">Late: ${w.latenessMins}m • OT: ${(w.otActualMins/60).toFixed(1)}h • Est: ${state.currency} ${w.estimatedOtPay}</p></div>
+                <button onclick="deleteWorkLog('${w.id}')" class="text-rose-500 font-semibold">Delete</button>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // COMMUTE
+    function addCommuteLog(e) {
+      e.preventDefault();
+      const f = e.target;
+      const durationMins = Math.max(0, timeToMins(f.arrive.value) - timeToMins(f.depart.value));
+      state.commuteLogs.unshift({
+        id: Date.now().toString(),
+        date: f.date.value,
+        checkpoint: f.checkpoint.value,
+        depart: f.depart.value,
+        arrive: f.arrive.value,
+        durationMins,
+        delayReason: f.delayReason.value
+      });
+      saveState(); renderMainView(); lucide.createIcons(); showToast('Commute logged');
+    }
+    function deleteCommuteLog(id) { state.commuteLogs = state.commuteLogs.filter(x => x.id !== id); saveState(); renderMainView(); lucide.createIcons(); }
+
+    function renderCommuteView() {
+      return `
+        <div class="space-y-5">
+          <div class="flex items-center justify-between">
+            <h2 class="text-xl font-bold tracking-tight">JB–SG Commute Tracker</h2>
+            <button onclick="exportCSV('pk_commute_logs.csv', state.commuteLogs)" class="text-xs font-semibold px-3 py-1.5 rounded-xl bg-white dark:bg-apple-darkCard border border-slate-200/80 dark:border-white/10">Export CSV</button>
+          </div>
+          <form onsubmit="addCommuteLog(event)" class="rounded-3xl bg-white dark:bg-apple-darkCard border border-slate-200/70 dark:border-white/10 p-5 grid grid-cols-2 md:grid-cols-3 gap-3 text-xs">
+            <input type="date" name="date" value="${todayStr()}" required class="p-2.5 rounded-xl bg-slate-50 dark:bg-apple-darkElevated border border-slate-200/70 dark:border-white/10" />
+            <select name="checkpoint" class="p-2.5 rounded-xl bg-slate-50 dark:bg-apple-darkElevated border border-slate-200/70 dark:border-white/10"><option>Woodlands</option><option>Tuas</option></select>
+            <select name="delayReason" class="p-2.5 rounded-xl bg-slate-50 dark:bg-apple-darkElevated border border-slate-200/70 dark:border-white/10"><option>None</option><option>Traffic</option><option>Immigration</option><option>Breakdown</option></select>
+            <input type="time" name="depart" value="06:30" required class="p-2.5 rounded-xl bg-slate-50 dark:bg-apple-darkElevated border border-slate-200/70 dark:border-white/10" />
+            <input type="time" name="arrive" value="07:45" required class="p-2.5 rounded-xl bg-slate-50 dark:bg-apple-darkElevated border border-slate-200/70 dark:border-white/10" />
+            <button type="submit" class="p-2.5 rounded-xl bg-apple-blue text-white font-semibold">Log Trip</button>
+          </form>
+          <div class="rounded-3xl bg-white dark:bg-apple-darkCard border border-slate-200/70 dark:border-white/10 p-4 space-y-2">
+            ${state.commuteLogs.length === 0 ? '<p class="text-xs text-slate-500 text-center py-6">No commute trips logged yet.</p>' : state.commuteLogs.map(c => `
+              <div class="flex items-center justify-between p-3 rounded-2xl bg-slate-50 dark:bg-apple-darkElevated text-xs">
+                <div><p class="font-bold">${c.date} • ${c.checkpoint} (${c.durationMins} mins)</p><p class="text-slate-500">${c.depart} → ${c.arrive} • Delay: ${c.delayReason}</p></div>
+                <button onclick="deleteCommuteLog('${c.id}')" class="text-rose-500 font-semibold">Delete</button>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // FITNESS + HEVY CSV IMPORT
+    function addFitnessLog(e) {
+      e.preventDefault();
+      const f = e.target;
+      state.fitnessLogs.unshift({
+        id: Date.now().toString(),
+        date: f.date.value,
+        activityType: f.activityType.value,
+        status: f.status.value,
+        notes: f.notes.value
+      });
+      saveState(); renderMainView(); lucide.createIcons(); showToast('Session logged');
+    }
+    function deleteFitnessLog(id) { state.fitnessLogs = state.fitnessLogs.filter(x => x.id !== id); saveState(); renderMainView(); lucide.createIcons(); }
+    function handleHevyImport(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const lines = ev.target.result.split(/\r?\n/).slice(1);
+        const seen = new Set(state.fitnessLogs.map(l => `${l.date}_${l.notes}`));
+        let added = 0;
+        lines.forEach(line => {
+          const cols = line.split(',');
+          if (cols.length >= 2) {
+            const title = (cols[0] || 'Hevy Workout').replace(/"/g, '').trim();
+            const rawDate = (cols[1] || '').replace(/"/g, '').trim().slice(0, 10);
+            if (/^\d{4}-\d{2}-\d{2}$/.test(rawDate) && !seen.has(`${rawDate}_${title}`)) {
+              seen.add(`${rawDate}_${title}`);
+              state.fitnessLogs.unshift({ id: Date.now() + '-' + added, date: rawDate, activityType: 'Gym (Hevy)', status: 'Attended', notes: title });
+              added++;
+            }
+          }
+        });
+        saveState(); renderMainView(); lucide.createIcons(); showToast(`Imported ${added} Hevy session(s)`);
+      };
+      reader.readAsText(file);
+    }
+
+    function renderFitnessView() {
+      return `
+        <div class="space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-xl font-bold tracking-tight">Gym & Yoga</h2>
+            <div class="flex items-center gap-2">
+              <label class="cursor-pointer text-xs font-semibold px-3 py-1.5 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                Import Hevy CSV<input type="file" accept=".csv" class="hidden" onchange="handleHevyImport(event)" />
+              </label>
+              <button onclick="exportCSV('pk_fitness_logs.csv', state.fitnessLogs)" class="text-xs font-semibold px-3 py-1.5 rounded-xl bg-white dark:bg-apple-darkCard border border-slate-200/80 dark:border-white/10">Export CSV</button>
+            </div>
+          </div>
+          <form onsubmit="addFitnessLog(event)" class="rounded-3xl bg-white dark:bg-apple-darkCard border border-slate-200/70 dark:border-white/10 p-5 grid grid-cols-2 md:grid-cols-5 gap-3 text-xs">
+            <input type="date" name="date" value="${todayStr()}" required class="p-2.5 rounded-xl bg-slate-50 dark:bg-apple-darkElevated border border-slate-200/70 dark:border-white/10" />
+            <select name="activityType" class="p-2.5 rounded-xl bg-slate-50 dark:bg-apple-darkElevated border border-slate-200/70 dark:border-white/10"><option>Gym</option><option>Yoga</option><option>Planned Rest</option><option>Recovery</option></select>
+            <select name="status" class="p-2.5 rounded-xl bg-slate-50 dark:bg-apple-darkElevated border border-slate-200/70 dark:border-white/10"><option>Attended</option><option>Missed</option><option>Cancelled</option><option>Rescheduled</option><option>Planned Rest</option></select>
+            <input type="text" name="notes" placeholder="Notes / Anytime branch" class="p-2.5 rounded-xl bg-slate-50 dark:bg-apple-darkElevated border border-slate-200/70 dark:border-white/10" />
+            <button type="submit" class="p-2.5 rounded-xl bg-apple-blue text-white font-semibold">Save</button>
+          </form>
+          <div class="rounded-3xl bg-white dark:bg-apple-darkCard border border-slate-200/70 dark:border-white/10 p-4 space-y-2">
+            ${state.fitnessLogs.length === 0 ? '<p class="text-xs text-slate-500 text-center py-6">No sessions logged yet.</p>' : state.fitnessLogs.map(f => `
+              <div class="flex items-center justify-between p-3 rounded-2xl bg-slate-50 dark:bg-apple-darkElevated text-xs">
+                <div><p class="font-bold">${f.date} • ${f.activityType}</p><p class="text-slate-500">${f.status} ${f.notes ? '• ' + f.notes : ''}</p></div>
+                <button onclick="deleteFitnessLog('${f.id}')" class="text-rose-500 font-semibold">Delete</button>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // WELLNESS + EVOLT ACTIVE
+    function addWellnessLog(e) {
+      e.preventDefault();
+      const f = e.target;
+      state.wellnessLogs.unshift({
+        id: Date.now().toString(),
+        date: f.date.value,
+        sleepHours: Number(f.sleepHours.value),
+        energyLevel: Number(f.energyLevel.value),
+        stressLevel: Number(f.stressLevel.value)
+      });
+      saveState(); renderMainView(); lucide.createIcons(); showToast('Check-in saved');
+    }
+    function addEvoltLog(e) {
+      e.preventDefault();
+      const f = e.target;
+      state.evoltLogs.unshift({
+        id: Date.now().toString(),
+        date: f.date.value,
+        weight: Number(f.weight.value),
+        bodyFat: Number(f.bodyFat.value),
+        muscle: Number(f.muscle.value)
+      });
+      saveState(); renderMainView(); lucide.createIcons(); showToast('Evolt scan saved');
+    }
+
+    function renderWellnessView() {
+      return `
+        <div class="space-y-5">
+          <h2 class="text-xl font-bold tracking-tight">Health & Evolt Active</h2>
+          <form onsubmit="addWellnessLog(event)" class="rounded-3xl bg-white dark:bg-apple-darkCard border border-slate-200/70 dark:border-white/10 p-5 space-y-3 text-xs">
+            <h3 class="font-bold text-sm">Daily Check-in</h3>
+            <div class="grid grid-cols-2 md:grid-cols-5 gap-3">
+              <input type="date" name="date" value="${todayStr()}" required class="p-2.5 rounded-xl bg-slate-50 dark:bg-apple-darkElevated border border-slate-200/70 dark:border-white/10" />
+              <input type="number" step="0.1" name="sleepHours" placeholder="Sleep (hrs)" required class="p-2.5 rounded-xl bg-slate-50 dark:bg-apple-darkElevated border border-slate-200/70 dark:border-white/10" />
+              <input type="number" min="1" max="5" name="energyLevel" placeholder="Energy (1-5)" required class="p-2.5 rounded-xl bg-slate-50 dark:bg-apple-darkElevated border border-slate-200/70 dark:border-white/10" />
+              <input type="number" min="1" max="5" name="stressLevel" placeholder="Stress (1-5)" required class="p-2.5 rounded-xl bg-slate-50 dark:bg-apple-darkElevated border border-slate-200/70 dark:border-white/10" />
+              <button type="submit" class="p-2.5 rounded-xl bg-apple-blue text-white font-semibold">Log Check-in</button>
+            </div>
+          </form>
+          <form onsubmit="addEvoltLog(event)" class="rounded-3xl bg-white dark:bg-apple-darkCard border border-slate-200/70 dark:border-white/10 p-5 space-y-3 text-xs">
+            <h3 class="font-bold text-sm">Evolt Active Body Composition</h3>
+            <div class="grid grid-cols-2 md:grid-cols-5 gap-3">
+              <input type="date" name="date" value="${todayStr()}" required class="p-2.5 rounded-xl bg-slate-50 dark:bg-apple-darkElevated border border-slate-200/70 dark:border-white/10" />
+              <input type="number" step="0.1" name="weight" placeholder="Weight (kg)" required class="p-2.5 rounded-xl bg-slate-50 dark:bg-apple-darkElevated border border-slate-200/70 dark:border-white/10" />
+              <input type="number" step="0.1" name="bodyFat" placeholder="Body Fat (%)" required class="p-2.5 rounded-xl bg-slate-50 dark:bg-apple-darkElevated border border-slate-200/70 dark:border-white/10" />
+              <input type="number" step="0.1" name="muscle" placeholder="Muscle (kg)" required class="p-2.5 rounded-xl bg-slate-50 dark:bg-apple-darkElevated border border-slate-200/70 dark:border-white/10" />
+              <button type="submit" class="p-2.5 rounded-xl bg-emerald-600 text-white font-semibold">Save Scan</button>
+            </div>
+            ${state.evoltLogs.length ? `<div class="pt-2 space-y-1.5">${state.evoltLogs.map(s => `<div class="p-2.5 rounded-xl bg-slate-50 dark:bg-apple-darkElevated flex justify-between"><span>${s.date}</span><span class="font-semibold">${s.weight}kg • ${s.bodyFat}% BF • ${s.muscle}kg Muscle</span></div>`).join('')}</div>` : ''}
+          </form>
+        </div>
+      `;
+    }
+
+    // HABITS
+    function toggleHabit(id) {
+      const k = `${todayStr()}_${id}`;
+      state.habitLogs[k] = !state.habitLogs[k];
+      saveState(); renderMainView(); lucide.createIcons();
+    }
+    function addHabit(e) {
+      e.preventDefault();
+      const f = e.target;
+      state.habits.push({ id: 'h' + Date.now(), name: f.name.value, group: f.group.value, active: true });
+      saveState(); renderMainView(); lucide.createIcons();
+    }
+    function renderHabitsView() {
+      const t = todayStr();
+      return `
+        <div class="space-y-5">
+          <h2 class="text-xl font-bold tracking-tight">Habits & Routines</h2>
+          <form onsubmit="addHabit(event)" class="flex gap-2 text-xs">
+            <input type="text" name="name" placeholder="New habit..." required class="flex-1 p-2.5 rounded-xl bg-white dark:bg-apple-darkCard border border-slate-200/70 dark:border-white/10" />
+            <select name="group" class="p-2.5 rounded-xl bg-white dark:bg-apple-darkCard border border-slate-200/70 dark:border-white/10"><option>Morning</option><option>Evening</option><option>Anytime</option></select>
+            <button type="submit" class="px-4 py-2.5 rounded-xl bg-apple-blue text-white font-semibold">Add</button>
+          </form>
+          <div class="space-y-2">
+            ${state.habits.map(h => {
+              const done = !!state.habitLogs[`${t}_${h.id}`];
+              return `
+                <button onclick="toggleHabit('${h.id}')" class="w-full flex items-center justify-between p-4 rounded-2xl bg-white dark:bg-apple-darkCard border border-slate-200/70 dark:border-white/10 text-sm">
+                  <div class="text-left"><p class="font-semibold ${done ? 'line-through text-slate-400' : ''}">${h.name}</p><p class="text-[11px] text-slate-500">${h.group}</p></div>
+                  <span class="px-3 py-1 rounded-full text-xs font-semibold ${done ? 'bg-emerald-500 text-white' : 'bg-slate-100 dark:bg-apple-darkElevated'}">${done ? 'Done' : 'Mark'}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // FINANCE
+    function addFinanceLog(e) {
+      e.preventDefault();
+      const f = e.target;
+      state.financeLogs.unshift({
+        id: Date.now().toString(),
+        date: f.date.value,
+        type: f.type.value,
+        currency: f.currency.value,
+        amount: Number(f.amount.value),
+        category: f.category.value
+      });
+      saveState(); renderMainView(); lucide.createIcons(); showToast('Transaction saved');
+    }
+    function deleteFinanceLog(id) { state.financeLogs = state.financeLogs.filter(x => x.id !== id); saveState(); renderMainView(); lucide.createIcons(); }
+
+    function renderFinanceView() {
+      return `
+        <div class="space-y-5">
+          <div class="flex items-center justify-between">
+            <h2 class="text-xl font-bold tracking-tight">Financial Management</h2>
+            <button onclick="exportCSV('pk_finance_logs.csv', state.financeLogs)" class="text-xs font-semibold px-3 py-1.5 rounded-xl bg-white dark:bg-apple-darkCard border border-slate-200/80 dark:border-white/10">Export CSV</button>
+          </div>
+          <form onsubmit="addFinanceLog(event)" class="rounded-3xl bg-white dark:bg-apple-darkCard border border-slate-200/70 dark:border-white/10 p-5 grid grid-cols-2 md:grid-cols-6 gap-3 text-xs">
+            <input type="date" name="date" value="${todayStr()}" required class="p-2.5 rounded-xl bg-slate-50 dark:bg-apple-darkElevated border border-slate-200/70 dark:border-white/10" />
+            <select name="type" class="p-2.5 rounded-xl bg-slate-50 dark:bg-apple-darkElevated border border-slate-200/70 dark:border-white/10"><option>Expense</option><option>Income</option><option>Savings</option><option>Commitment</option></select>
+            <select name="currency" class="p-2.5 rounded-xl bg-slate-50 dark:bg-apple-darkElevated border border-slate-200/70 dark:border-white/10"><option>SGD</option><option>MYR</option></select>
+            <input type="number" step="0.01" name="amount" placeholder="Amount" required class="p-2.5 rounded-xl bg-slate-50 dark:bg-apple-darkElevated border border-slate-200/70 dark:border-white/10" />
+            <input type="text" name="category" placeholder="Category" required class="p-2.5 rounded-xl bg-slate-50 dark:bg-apple-darkElevated border border-slate-200/70 dark:border-white/10" />
+            <button type="submit" class="p-2.5 rounded-xl bg-apple-blue text-white font-semibold">Add</button>
+          </form>
+          <div class="rounded-3xl bg-white dark:bg-apple-darkCard border border-slate-200/70 dark:border-white/10 p-4 space-y-2">
+            ${state.financeLogs.length === 0 ? '<p class="text-xs text-slate-500 text-center py-6">No transactions logged yet.</p>' : state.financeLogs.map(f => `
+              <div class="flex items-center justify-between p-3 rounded-2xl bg-slate-50 dark:bg-apple-darkElevated text-xs">
+                <div><p class="font-bold">${f.category} • ${f.type}</p><p class="text-slate-500">${f.date}</p></div>
+                <div class="flex items-center gap-3"><span class="font-bold ${f.type === 'Income' ? 'text-emerald-500' : ''}">${f.currency} ${f.amount.toFixed(2)}</span><button onclick="deleteFinanceLog('${f.id}')" class="text-rose-500">✕</button></div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // PLANNER
+    function addPlannerItem(e) {
+      e.preventDefault();
+      const f = e.target;
+      state.plannerItems.unshift({ id: Date.now().toString(), title: f.title.value, date: f.date.value, type: f.type.value, status: 'Pending' });
+      saveState(); renderMainView(); lucide.createIcons();
+    }
+    function togglePlanner(id) {
+      const p = state.plannerItems.find(x => x.id === id);
+      if (p) p.status = p.status === 'Completed' ? 'Pending' : 'Completed';
+      saveState(); renderMainView(); lucide.createIcons();
+    }
+    function renderPlannerView() {
+      return `
+        <div class="space-y-5">
+          <h2 class="text-xl font-bold tracking-tight">Personal Planner</h2>
+          <form onsubmit="addPlannerItem(event)" class="grid grid-cols-1 md:grid-cols-4 gap-2 text-xs">
+            <input type="text" name="title" placeholder="Task, event, or reminder..." required class="md:col-span-2 p-2.5 rounded-xl bg-white dark:bg-apple-darkCard border border-slate-200/70 dark:border-white/10" />
+            <input type="date" name="date" value="${todayStr()}" class="p-2.5 rounded-xl bg-white dark:bg-apple-darkCard border border-slate-200/70 dark:border-white/10" />
+            <select name="type" class="hidden"><option>Task</option></select>
+            <button type="submit" class="p-2.5 rounded-xl bg-apple-blue text-white font-semibold">Add Item</button>
+          </form>
+          <div class="space-y-2">
+            ${state.plannerItems.map(p => `
+              <div class="flex items-center justify-between p-3.5 rounded-2xl bg-white dark:bg-apple-darkCard border border-slate-200/70 dark:border-white/10 text-xs">
+                <span class="${p.status === 'Completed' ? 'line-through text-slate-400' : 'font-semibold'}">${p.title} • ${p.date}</span>
+                <button onclick="togglePlanner('${p.id}')" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-apple-darkElevated font-semibold">${p.status === 'Completed' ? 'Undo' : 'Done'}</button>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // LEARNING
+    function addLearning(e) {
+      e.preventDefault();
+      state.learningItems.unshift({ id: Date.now().toString(), title: e.target.title.value, progress: 0 });
+      saveState(); renderMainView(); lucide.createIcons();
+    }
+    function updateLearning(id, val) {
+      const l = state.learningItems.find(x => x.id === id);
+      if (l) l.progress = Number(val);
+      saveState(); renderMainView(); lucide.createIcons();
+    }
+    function renderLearningView() {
+      return `
+        <div class="space-y-5">
+          <h2 class="text-xl font-bold tracking-tight">Learning & Goals</h2>
+          <form onsubmit="addLearning(event)" class="flex gap-2 text-xs">
+            <input type="text" name="title" placeholder="Course, skill, or book..." required class="flex-1 p-2.5 rounded-xl bg-white dark:bg-apple-darkCard border border-slate-200/70 dark:border-white/10" />
+            <button type="submit" class="px-4 py-2.5 rounded-xl bg-apple-blue text-white font-semibold">Add</button>
+          </form>
+          <div class="space-y-3">
+            ${state.learningItems.map(l => `
+              <div class="p-4 rounded-2xl bg-white dark:bg-apple-darkCard border border-slate-200/70 dark:border-white/10 text-xs space-y-2">
+                <div class="flex justify-between font-semibold"><span>${l.title}</span><span>${l.progress}%</span></div>
+                <input type="range" min="0" max="100" value="${l.progress}" onchange="updateLearning('${l.id}', this.value)" class="w-full" />
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // JOURNAL
+    function addJournal(e) {
+      e.preventDefault();
+      const f = e.target;
+      state.journalEntries.unshift({ id: Date.now().toString(), date: todayStr(), mood: f.mood.value, text: f.text.value });
+      saveState(); renderMainView(); lucide.createIcons(); showToast('Reflection saved');
+    }
+    function renderJournalView() {
+      return `
+        <div class="space-y-5">
+          <h2 class="text-xl font-bold tracking-tight">Personal Journal</h2>
+          <form onsubmit="addJournal(event)" class="rounded-3xl bg-white dark:bg-apple-darkCard border border-slate-200/70 dark:border-white/10 p-5 space-y-3 text-xs">
+            <select name="mood" class="p-2.5 rounded-xl bg-slate-50 dark:bg-apple-darkElevated border border-slate-200/70 dark:border-white/10"><option>😊 Good</option><option>😐 Neutral</option><option>😓 Tired</option><option>🚀 Motivated</option></select>
+            <textarea name="text" rows="3" placeholder="Write today's reflection..." required class="w-full p-3 rounded-xl bg-slate-50 dark:bg-apple-darkElevated border border-slate-200/70 dark:border-white/10"></textarea>
+            <button type="submit" class="px-4 py-2.5 rounded-xl bg-apple-blue text-white font-semibold">Save Reflection</button>
+          </form>
+          <div class="space-y-2">
+            ${state.journalEntries.map(j => `<div class="p-4 rounded-2xl bg-white dark:bg-apple-darkCard border border-slate-200/70 dark:border-white/10 text-xs"><p class="font-bold mb-1">${j.date} • ${j.mood}</p><p class="text-slate-600 dark:text-slate-300">${j.text}</p></div>`).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // ASSISTANT (PHASE 7)
+    function setAssistantRange(range) { state.assistantRange = range; saveState(); renderMainView(); lucide.createIcons(); }
+    function generateLifeInsights(range = 'week') {
+      const patterns = [];
+      const suggestions = [];
+      if (state.workLogs.length) {
+        const late = state.workLogs.filter(w => (Number(w.latenessMins) || 0) > 0).length;
+        const otH = (state.workLogs.reduce((s, w) => s + (Number(w.otActualMins) || 0), 0) / 60).toFixed(1);
+        patterns.push({ title: 'Work & OT Summary', body: `${state.workLogs.length} shift(s) logged. Total OT: ${otH} hrs. Lateness on ${late} shift(s).` });
+        if (late >= 2) suggestions.push('Consider leaving 10–15 mins earlier on peak mornings to reduce late clock-ins.');
+      }
+      if (state.commuteLogs.length) {
+        const avg = Math.round(state.commuteLogs.reduce((s, c) => s + (Number(c.durationMins) || 0), 0) / state.commuteLogs.length);
+        patterns.push({ title: 'JB–SG Commute Trend', body: `Average travel time: ${avg} mins across ${state.commuteLogs.length} trip(s).` });
+      }
+      if (state.fitnessLogs.length) {
+        const att = state.fitnessLogs.filter(f => f.status === 'Attended').length;
+        const rest = state.fitnessLogs.filter(f => f.activityType === 'Planned Rest' || f.activityType === 'Recovery').length;
+        patterns.push({ title: 'Fitness & Recovery', body: `${att} session(s) attended and ${rest} planned rest/recovery day(s).` });
+      }
+      if (state.wellnessLogs.length) {
+        const avgSleep = (state.wellnessLogs.reduce((s, w) => s + (Number(w.sleepHours) || 0), 0) / state.wellnessLogs.length).toFixed(1);
+        patterns.push({ title: 'Sleep & Energy', body: `Average sleep duration: ${avgSleep} hrs across ${state.wellnessLogs.length} check-in(s).` });
+        if (Number(avgSleep) < 6.5) suggestions.push('Your logged sleep is below 6.5 hrs—prioritising recovery could boost energy.');
+      }
+      if (state.financeLogs.length) {
+        const expSgd = state.financeLogs.filter(f => f.currency === 'SGD' && f.type !== 'Income').reduce((s, f) => s + Number(f.amount || 0), 0);
+        const expMyr = state.financeLogs.filter(f => f.currency === 'MYR' && f.type !== 'Income').reduce((s, f) => s + Number(f.amount || 0), 0);
+        patterns.push({ title: 'Spending Snapshot', body: `Logged outflow: SGD ${expSgd.toFixed(2)} and MYR ${expMyr.toFixed(2)}.` });
+      }
+      return { patterns, suggestions };
+    }
+
+    function renderAssistantView() {
+      const ins = generateLifeInsights(state.assistantRange || 'week');
+      return `
+        <div class="space-y-5">
+          <div class="flex items-center justify-between">
+            <h2 class="text-xl font-bold tracking-tight">Intelligent Life Assistant</h2>
+            <div class="inline-flex p-1 rounded-2xl bg-slate-200/70 dark:bg-apple-darkElevated text-xs font-semibold">
+              ${['day', 'week', 'month'].map(r => `<button onclick="setAssistantRange('${r}')" class="px-3 py-1 rounded-xl capitalize ${state.assistantRange === r ? 'bg-white dark:bg-apple-darkCard shadow text-apple-blue' : 'text-slate-500'}">${r}</button>`).join('')}
+            </div>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            ${ins.patterns.length === 0 ? `<div class="md:col-span-2 p-6 rounded-3xl bg-white dark:bg-apple-darkCard border border-slate-200/70 dark:border-white/10 text-xs text-slate-500 text-center">Start logging data in Work, Commute, Fitness, Wellness, or Finance to generate live rule-based insights.</div>` : ins.patterns.map(p => `
+              <div class="p-4 rounded-3xl bg-white dark:bg-apple-darkCard border border-slate-200/70 dark:border-white/10 space-y-1">
+                <p class="text-xs font-bold text-apple-blue">${p.title}</p>
+                <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">${p.body}</p>
+              </div>
+            `).join('')}
+          </div>
+          ${ins.suggestions.length ? `
+            <div class="p-5 rounded-3xl bg-gradient-to-br from-blue-500/10 to-indigo-500/10 border border-blue-500/20 space-y-2">
+              <p class="text-xs font-bold text-apple-blue">Practical Suggestions</p>
+              <ul class="list-disc pl-4 space-y-1 text-xs text-slate-700 dark:text-slate-200">
+                ${ins.suggestions.map(s => `<li>${s}</li>`).join('')}
+              </ul>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    // SECURITY & PIN LOCK HELPERS
+    function simpleHash(str) {
+      let h = 0;
+      for (let i = 0; i < str.length; i++) { h = ((h << 5) - h) + str.charCodeAt(i); h |= 0; }
+      return String(h);
+    }
+
+    function applyPinLockUI() {
+      const overlay = document.getElementById('pin-overlay');
+      if (!overlay) return;
+      if (state.isLocked && (state.pinHash || state.passkeyId)) {
+        overlay.classList.remove('hidden');
+      } else {
+        overlay.classList.add('hidden');
+      }
+      lucide.createIcons();
+    }
+
+    function setAppPin(e) {
+      e.preventDefault();
+      const pin = e.target.pin.value.trim();
+      if (!/^\d{4}$/.test(pin)) { showToast('Please enter a 4-digit PIN.'); return; }
+      state.pinHash = simpleHash(pin);
+      saveState(); renderMainView(); lucide.createIcons(); showToast('PIN Lock enabled');
+    }
+
+    function removeAppPin() {
+      state.pinHash = null;
+      state.isLocked = false;
+      saveState(); applyPinLockUI(); renderMainView(); lucide.createIcons(); showToast('PIN Lock removed');
+    }
+
+    function lockNow() {
+      state.isLocked = true;
+      saveState(); applyPinLockUI();
+    }
+
+    function unlockWithPin(e) {
+      e.preventDefault();
+      const input = document.getElementById('pin-unlock-input');
+      const err = document.getElementById('pin-error');
+      if (state.pinHash && simpleHash(input.value.trim()) === state.pinHash) {
+        state.isLocked = false;
+        input.value = '';
+        if (err) err.classList.add('hidden');
+        saveState(); applyPinLockUI(); showToast('Unlocked');
+      } else {
+        if (err) err.classList.remove('hidden');
+      }
+    }
+
+    async function pushToGoogleSheet() {
+      if (!state.gasSyncUrl) { showToast('Save a Google Apps Script URL first.'); return; }
+      try {
+        await fetch(state.gasSyncUrl, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(state) });
+        showToast('Backup pushed to Google Sheet');
+      } catch (err) {
+        showToast('Failed to push backup.');
+      }
+    }
+
+    let activeDemoOtp = null;
+
+    function sendDemoOtp() {
+      activeDemoOtp = String(Math.floor(100000 + Math.random() * 900000));
+      const form = document.getElementById('otp-form');
+      if (form) form.classList.remove('hidden');
+      showToast(`Demo OTP (local): ${activeDemoOtp}`);
+    }
+
+    function verifyDemoOtp(e) {
+      e.preventDefault();
+      const val = document.getElementById('otp-input').value.trim();
+      if (activeDemoOtp && val === activeDemoOtp) {
+        state.isLocked = false;
+        activeDemoOtp = null;
+        saveState();
+        document.getElementById('otp-input').value = '';
+        document.getElementById('otp-form').classList.add('hidden');
+        applyPinLockUI();
+        showToast('Unlocked via OTP');
+      } else {
+        showToast('Invalid OTP code.');
+      }
+    }
+
+    async function registerPasskey() {
+      if (!window.PublicKeyCredential || !navigator.credentials) {
+        showToast('Passkeys require HTTPS on a supported browser/device.');
+        return;
+      }
+      try {
+        const challenge = new Uint8Array(32);
+        crypto.getRandomValues(challenge);
+        const userId = new Uint8Array(16);
+        crypto.getRandomValues(userId);
+        const cred = await navigator.credentials.create({
+          publicKey: {
+            challenge,
+            rp: { name: 'Life Hub' },
+            user: { id: userId, name: state.profileName || 'user', displayName: state.profileName || 'User' },
+            pubKeyCredParams: [{ alg: -7, type: 'public-key' }, { alg: -257, type: 'public-key' }],
+            authenticatorSelection: { userVerification: 'preferred' },
+            timeout: 60000
+          }
+        });
+        if (cred && cred.id) {
+          state.passkeyId = cred.id;
+          saveState();
+          renderMainView();
+          lucide.createIcons();
+          showToast('Passkey registered (Face ID / Touch ID)');
+        }
+      } catch (err) {
+        showToast('Passkey setup cancelled or not supported in preview iframe.');
+      }
+    }
+
+    async function unlockWithPasskey() {
+      if (!state.passkeyId) {
+        showToast('Register a Passkey in Settings first.');
+        return;
+      }
+      if (!window.PublicKeyCredential || !navigator.credentials) {
+        showToast('Passkeys require HTTPS on a supported device.');
+        return;
+      }
+      try {
+        const challenge = new Uint8Array(32);
+        crypto.getRandomValues(challenge);
+        await navigator.credentials.get({
+          publicKey: { challenge, timeout: 60000, userVerification: 'preferred' }
+        });
+        state.isLocked = false;
+        saveState();
+        applyPinLockUI();
+        showToast('Unlocked with Passkey');
+      } catch (err) {
+        showToast('Passkey verification cancelled or unavailable.');
+      }
+    }
+
+    function exportJSONBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = `pk_life_hub_backup_${todayStr()}.json`; a.click();
+      URL.revokeObjectURL(url);
+      showToast('Backup exported');
+    }
+
+    function importJSONBackup(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.workLogs)) {
+            showToast('Invalid PK Life Hub backup file.');
+            return;
+          }
+          state = { ...JSON.parse(JSON.stringify(DEFAULT_STATE)), ...parsed, isLocked: false };
+          saveState();
+          applyTheme();
+          renderHeader();
+          renderNav();
+          renderMainView();
+          lucide.createIcons();
+          showToast('Backup restored successfully');
+        } catch (err) {
+          showToast('Could not parse JSON backup.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function saveGasUrl(e) {
+      e.preventDefault();
+      state.gasSyncUrl = e.target.gasUrl.value.trim();
+      saveState();
+      showToast('Sync endpoint saved');
+    }
+
+    function saveProfileName(e) {
+      e.preventDefault();
+      const name = e.target.profileName.value.trim() || 'Friend';
+      state.profileName = name;
+      saveState();
+      renderHeader();
+      renderMainView();
+      lucide.createIcons();
+      showToast(`Nickname updated to ${name}`);
+    }
+
+    function uploadProfilePhoto(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      if (file.size > 2 * 1024 * 1024) {
+        showToast('Please choose an image under 2 MB.');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        state.profilePhoto = ev.target.result;
+        saveState();
+        renderHeader();
+        renderMainView();
+        lucide.createIcons();
+        showToast('Display photo updated');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function removeProfilePhoto() {
+      state.profilePhoto = null;
+      saveState();
+      renderHeader();
+      renderMainView();
+      lucide.createIcons();
+      showToast('Display photo removed');
+    }
+
+    let confirmResetStep = false;
+    function toggleResetConfirm() { confirmResetStep = !confirmResetStep; renderMainView(); lucide.createIcons(); }
+    function resetAllData() {
+      state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      confirmResetStep = false;
+      saveState();
+      applyTheme();
+      renderHeader();
+      renderNav();
+      renderMainView();
+      lucide.createIcons();
+      showToast('All local data cleared');
+    }
+
+    function renderSettingsView() {
+      return `
+        <div class="space-y-5">
+          <h2 class="text-xl font-bold tracking-tight">Apple Sync, Security & Backup</h2>
+
+          <!-- Profile & Family Sharing -->
+          <div class="rounded-3xl bg-white dark:bg-apple-darkCard border border-slate-200/70 dark:border-white/10 p-5 space-y-3 text-xs">
+            <div><p class="font-bold text-sm">Profile Photo, Nickname & Family Use</p><p class="text-slate-500">Update your display photo and nickname. When shared with family members, each device stores its own private data locally.</p></div>
+            <div class="flex items-center gap-3 pt-1">
+              <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 text-white flex items-center justify-center font-bold text-lg overflow-hidden shrink-0">
+                ${state.profilePhoto ? `<img src="${state.profilePhoto}" alt="${state.profileName || 'User'}" class="w-full h-full object-cover" />` : (state.profileName || 'LH').trim().slice(0, 2).toUpperCase()}
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <label class="cursor-pointer px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-apple-darkElevated font-semibold hover:bg-slate-200 dark:hover:bg-white/10">
+                  Upload Photo<input type="file" accept="image/*" class="hidden" onchange="uploadProfilePhoto(event)" />
+                </label>
+                ${state.profilePhoto ? `<button type="button" onclick="removeProfilePhoto()" class="px-3 py-1.5 rounded-xl bg-rose-500/10 text-rose-500 font-semibold">Remove</button>` : ''}
+              </div>
+            </div>
+            <form onsubmit="saveProfileName(event)" class="flex gap-2">
+              <input type="text" name="profileName" value="${state.profileName || 'Friend'}" placeholder="Your nickname" required class="flex-1 p-2.5 rounded-xl bg-slate-50 dark:bg-apple-darkElevated border border-slate-200/70 dark:border-white/10" />
+              <button type="submit" class="px-4 py-2 rounded-xl bg-apple-blue text-white font-semibold">Save Nickname</button>
+            </form>
+          <!-- Privacy PIN Lock & Passkey / OTP -->
+          <div class="rounded-3xl bg-white dark:bg-apple-darkCard border border-slate-200/70 dark:border-white/10 p-5 space-y-3 text-xs">
+            <div class="flex items-center justify-between">
+              <div><p class="font-bold text-sm">Sign-In Lock (PIN, Passkey & OTP)</p><p class="text-slate-500">Protect this device with a 4-digit PIN, biometric Passkey (Face ID / Touch ID), or local demo OTP.</p></div>
+              ${state.pinHash ? `<button onclick="lockNow()" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-apple-darkElevated font-semibold">Lock Now</button>` : ''}
+            </div>
+            ${state.pinHash ? `
+              <div class="flex items-center justify-between p-3 rounded-2xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+                <span class="font-semibold">PIN Lock is active</span>
+                <button onclick="removeAppPin()" class="text-rose-500 font-semibold">Remove PIN</button>
+              </div>
+            ` : `
+              <form onsubmit="setAppPin(event)" class="flex gap-2">
+                <input type="password" name="pin" inputmode="numeric" maxlength="4" pattern="\\d{4}" required placeholder="Set 4-digit PIN" class="flex-1 p-2.5 rounded-xl bg-slate-50 dark:bg-apple-darkElevated border border-slate-200/70 dark:border-white/10" />
+                <button type="submit" class="px-4 py-2 rounded-xl bg-apple-blue text-white font-semibold">Enable PIN</button>
+              </form>
+            `}
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200/70 dark:border-white/10">
+              <span class="text-slate-500">Passkey status: <strong>${state.passkeyId ? 'Registered' : 'Not set'}</strong></span>
+              <button onclick="registerPasskey()" class="px-3 py-1.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-semibold">Register Passkey</button>
+            </div>
+            <p class="text-[11px] text-slate-400">Note: Real SMS/Email OTP across devices requires a backend (e.g., free-tier Firebase Auth or Supabase Auth). The built-in OTP works locally for testing.</p>
+          </div>
+          </div>
+
+          <!-- Apple Shortcuts -->
+          <div class="rounded-3xl bg-white dark:bg-apple-darkCard border border-slate-200/70 dark:border-white/10 p-5 space-y-3 text-xs">
+            <h3 class="font-bold text-sm">Apple Shortcuts URL Bridge</h3>
+            <p class="text-slate-500">Use these deep-link query params inside iPhone Shortcuts or Siri Automations:</p>
+            <div class="space-y-1.5 font-mono text-[11px] bg-slate-50 dark:bg-apple-darkElevated p-3 rounded-2xl">
+              <p>?action=work</p>
+              <p>?action=commute</p>
+              <p>?action=fitness</p>
+              <p>?action=finance</p>
+            </div>
+          </div>
+
+          <!-- Privacy PIN Lock -->
+          <div class="rounded-3xl bg-white dark:bg-apple-darkCard border border-slate-200/70 dark:border-white/10 p-5 space-y-3 text-xs">
+            <div class="flex items-center justify-between">
+              <div><p class="font-bold text-sm">Privacy PIN Lock</p><p class="text-slate-500">Protect your local dashboard with a 4-digit PIN.</p></div>
+              ${state.pinHash ? `<button onclick="lockNow()" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-apple-darkElevated font-semibold">Lock Now</button>` : ''}
+            </div>
+            ${state.pinHash ? `
+              <div class="flex items-center justify-between p-3 rounded-2xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+                <span class="font-semibold">PIN Lock is active</span>
+                <button onclick="removeAppPin()" class="text-rose-500 font-semibold">Remove PIN</button>
+              </div>
+            ` : `
+              <form onsubmit="setAppPin(event)" class="flex gap-2">
+                <input type="password" name="pin" inputmode="numeric" maxlength="4" pattern="\\d{4}" required placeholder="Set 4-digit PIN" class="flex-1 p-2.5 rounded-xl bg-slate-50 dark:bg-apple-darkElevated border border-slate-200/70 dark:border-white/10" />
+                <button type="submit" class="px-4 py-2 rounded-xl bg-apple-blue text-white font-semibold">Enable PIN</button>
+              </form>
+            `}
+          </div>
+
+          <!-- JSON Backup & Restore -->
+          <div class="rounded-3xl bg-white dark:bg-apple-darkCard border border-slate-200/70 dark:border-white/10 p-5 space-y-3 text-xs">
+            <div><p class="font-bold text-sm">Full JSON Backup & Restore</p><p class="text-slate-500">Save or restore your entire PK Life Hub database via iCloud Drive.</p></div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="exportJSONBackup()" class="px-4 py-2 rounded-xl bg-apple-blue text-white font-semibold">Download JSON</button>
+              <label class="cursor-pointer px-4 py-2 rounded-xl bg-slate-100 dark:bg-apple-darkElevated font-semibold">
+                Restore JSON<input type="file" accept=".json" class="hidden" onchange="importJSONBackup(event)" />
+              </label>
+            </div>
+          </div>
+
+          <!-- Optional Google Sheets Sync -->
+          <div class="rounded-3xl bg-white dark:bg-apple-darkCard border border-slate-200/70 dark:border-white/10 p-5 space-y-3 text-xs">
+            <div><p class="font-bold text-sm">Google Sheets / Apps Script Sync (Optional)</p><p class="text-slate-500">Paste your deployed Apps Script Web App URL to push backups directly to your private Google Sheet.</p></div>
+            <form onsubmit="saveGasUrl(event)" class="flex flex-col sm:flex-row gap-2">
+              <input type="url" name="gasUrl" value="${state.gasSyncUrl || ''}" placeholder="https://script.google.com/macros/s/.../exec" class="flex-1 p-2.5 rounded-xl bg-slate-50 dark:bg-apple-darkElevated border border-slate-200/70 dark:border-white/10" />
+              <button type="submit" class="px-4 py-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-semibold">Save URL</button>
+            </form>
+            <button onclick="pushToGoogleSheet()" class="px-4 py-2 rounded-xl bg-emerald-600 text-white font-semibold">Push Backup to Sheet</button>
+          </div>
+
+          <!-- Danger Zone -->
+          <div class="rounded-3xl bg-white dark:bg-apple-darkCard border border-rose-500/20 p-5 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div><p class="font-bold text-sm text-rose-500">Reset Local Data</p><p class="text-slate-500">Clears all records stored in this browser.</p></div>
+            ${confirmResetStep ? `
+              <div class="flex gap-2">
+                <button onclick="toggleResetConfirm()" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-apple-darkElevated font-semibold">Cancel</button>
+                <button onclick="resetAllData()" class="px-3 py-1.5 rounded-xl bg-rose-500 text-white font-semibold">Confirm Clear</button>
+              </div>
+            ` : `
+              <button onclick="toggleResetConfirm()" class="px-4 py-2 rounded-xl bg-rose-500/10 text-rose-500 font-semibold">Clear Data</button>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderMoreView() {
+      const items = [
+        { id: 'assistant', label: 'Life Assistant', icon: 'sparkles' },
+        { id: 'commute', label: 'Commute Tracker', icon: 'car' },
+        { id: 'planner', label: 'Personal Planner', icon: 'calendar-check' },
+        { id: 'wellness', label: 'Health & Evolt', icon: 'heart-pulse' },
+        { id: 'habits', label: 'Habits & Routines', icon: 'check-circle-2' },
+        { id: 'learning', label: 'Learning & Goals', icon: 'graduation-cap' },
+        { id: 'journal', label: 'Personal Journal', icon: 'book-open' },
+        { id: 'settings', label: 'Apple Sync & Backup', icon: 'settings' }
+      ];
+      return `
+        <div class="grid grid-cols-2 gap-3">
+          ${items.map(i => `
+            <button onclick="setView('${i.id}')" class="p-4 rounded-3xl bg-white dark:bg-apple-darkCard border border-slate-200/70 dark:border-white/10 flex flex-col items-start gap-2 shadow-sm">
+              <i data-lucide="${i.icon}" class="w-5 h-5 text-apple-blue"></i>
+              <span class="text-sm font-semibold">${i.label}</span>
+            </button>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    // Apple Shortcuts URL Query Reader
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('action') && ['work','commute','fitness','finance'].includes(params.get('action'))) {
+      state.activeView = params.get('action');
+    }
+
+    // Init
+    applyTheme();
+    renderHeader();
+    renderNav();
+    renderMainView();
+    applyPinLockUI();
+    lucide.createIcons();
+  </script>
+</body>
+</html>
