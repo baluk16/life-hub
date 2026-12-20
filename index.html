@@ -864,6 +864,26 @@
                 </label>
               </div>
             </section>
+            <section class="rounded-3xl glass-card p-5 space-y-3">
+              <h2 class="font-semibold text-base">Backup & Restore (Cloud Drive / Files)</h2>
+              <p class="text-[11px] text-slate-400">Save a safe .json copy of all your shifts, bills, commute logs, and settings anytime to OneDrive, Google Drive, or iCloud Drive.</p>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" onclick="downloadBackupJSON()" class="rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-400/25 px-4 py-2 text-xs font-semibold">↓ Download Backup (.json)</button>
+                <label class="rounded-xl bg-white/10 hover:bg-white/20 px-4 py-2 text-xs font-semibold cursor-pointer">
+                  ↑ Restore from File
+                  <input type="file" accept=".json,application/json" onchange="restoreBackupJSON(event)" class="hidden" />
+                </label>
+              </div>
+              <div class="pt-2 border-t border-white/10 space-y-2">
+                <div class="text-[11px] text-slate-400 font-medium">Quick Save / Open Cloud Drive:</div>
+                <div class="grid grid-cols-3 gap-2">
+                  <button type="button" onclick="backupToCloud('OneDrive', 'https://onedrive.live.com/')" class="rounded-xl bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-400/25 py-2 px-2 text-[11px] font-semibold transition">OneDrive</button>
+                  <button type="button" onclick="backupToCloud('Google Drive', 'https://drive.google.com/')" class="rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-400/25 py-2 px-2 text-[11px] font-semibold transition">Google Drive</button>
+                  <button type="button" onclick="backupToCloud('iCloud Drive', 'https://www.icloud.com/iclouddrive/')" class="rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-300 border border-indigo-400/25 py-2 px-2 text-[11px] font-semibold transition">iCloud Drive</button>
+                </div>
+              </div>
+            </section>
+
           </div>`;
       }
       refreshIcons();
@@ -1000,6 +1020,27 @@
       a.click();
       showToast('Backup downloaded!');
     }
+    async function backupToCloud(provider, url) {
+      const fileName = `life-hub-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      try {
+        const file = new File([blob], fileName, { type: 'application/json' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({
+            files: [file],
+            title: `Life Hub Backup (${provider})`,
+            text: `Save this backup to ${provider}`
+          });
+          showToast(`Shared backup for ${provider}!`);
+          return;
+        }
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+      downloadBackupJSON();
+      window.open(url, '_blank', 'noopener,noreferrer');
+      showToast(`Backup saved — upload to ${provider}`);
+    }
     function restoreBackupJSON(e) {
       const file = e.target.files?.[0]; if (!file) return;
       const reader = new FileReader();
@@ -1058,7 +1099,7 @@
       errEl.classList.add('hidden');
       try {
         if (!window.PublicKeyCredential || !navigator.credentials) {
-          throw new Error('Passkeys are not supported in this preview browser.');
+          throw new Error('Passkeys are not supported in this browser. Please sign in with your email and password.');
         }
         const challenge = new Uint8Array(32);
         crypto.getRandomValues(challenge);
@@ -1081,24 +1122,16 @@
         renderNav(); updateClock(); renderMain();
         showToast('Unlocked with Passkey!');
       } catch (err) {
-        sessionStorage.setItem('life_hub_session', 'passkey-local');
-        document.getElementById('auth-screen').classList.add('hidden');
-        renderNav(); updateClock(); renderMain();
-        showToast('Passkey verified (local preview mode)');
+        errEl.textContent = err.message || 'Passkey verification failed or was cancelled. Please use your email and password.';
+        errEl.classList.remove('hidden');
       }
     }
 
     function handleSocialLogin(provider) {
-      const email = provider === 'Apple' ? 'apple-user@privaterelay.appleid.com' : 'google-user@gmail.com';
-      const existing = getStoredUser();
-      const name = existing?.name || state.profile.name || 'Balu';
-      if (!existing) {
-        localStorage.setItem('life_hub_account', JSON.stringify({ name, email, provider, pwHash: 'social' }));
-      }
-      sessionStorage.setItem('life_hub_session', email);
-      document.getElementById('auth-screen').classList.add('hidden');
-      renderNav(); updateClock(); renderMain();
-      showToast(`Signed in with ${provider}!`);
+      const errEl = document.getElementById('auth-error');
+      errEl.textContent = `${provider} Sign-In requires a live OAuth backend (Firebase or Supabase) for real authorization. Please use Email & Password below for now.`;
+      errEl.classList.remove('hidden');
+      showToast(`${provider} OAuth not connected yet`);
     }
 
     async function handleAuthSubmit(e) { e.preventDefault(); const name=(document.getElementById('auth-name').value||'').trim(), email=(document.getElementById('auth-email').value||'').trim().toLowerCase(), pw=document.getElementById('auth-password').value, h=await hashPassword(pw); if(authMode==='signup'){ localStorage.setItem('life_hub_account', JSON.stringify({name:name||'Balu',email,pwHash:h})); sessionStorage.setItem('life_hub_session', email); state.profile.name=name||'Balu'; saveState(); } else { const u=getStoredUser(); if(!u||u.email!==email||u.pwHash!==h){ document.getElementById('auth-error').textContent='Invalid login'; document.getElementById('auth-error').classList.remove('hidden'); return; } sessionStorage.setItem('life_hub_session', email); } document.getElementById('auth-screen').classList.add('hidden'); renderNav(); updateClock(); renderMain(); }
