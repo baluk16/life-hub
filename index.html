@@ -1,1145 +1,865 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#070a18" />
   <title>Life Hub — Personal OS</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Fira+Code:wght@400;600&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&family=Lora:wght@400;600;700&family=Noto+Sans+Tamil:wght@400;500;600;700&family=Outfit:wght@400;500;600;700&family=Playfair+Display:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
   <script src="https://unpkg.com/lucide@latest"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          colors: {
-            apple: { blue: '#0A84FF', indigo: '#5E5CE6', purple: '#BF5AF2' }
-          }
-        }
-      }
-    }
-  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Inter:wght@400;500;600;700&family=Manrope:wght@400;600;700&family=Nunito:wght@400;600;700&family=Outfit:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;600;700&family=Poppins:wght@400;500;600;700&family=Space+Grotesk:wght@400;600;700&family=Sora:wght@400;600;700&family=Urbanist:wght@400;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --glass-alpha: 0.45;
-      --app-font: 'Inter', 'Noto Sans Tamil', -apple-system, BlinkMacSystemFont, sans-serif;
+      --glass-alpha: 0.10;
+      --bg-1: #070a18;
+      --bg-2: #0f1b3d;
+      --bg-3: #1b1035;
+      --accent: #38bdf8;
+      --accent-2: #a855f7;
+      --font-family: 'Inter', system-ui, -apple-system, sans-serif;
     }
-    body {
-      font-family: var(--app-font);
-      background: #070b14;
-      color: #f1f5f9;
-      min-height: 100vh;
-      overflow-x: hidden;
-    }
-    .aurora-bg {
-      position: fixed; inset: 0; z-index: -1; pointer-events: none;
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      color: #f8fafc;
+      font-family: var(--font-family);
       background:
-        radial-gradient(60% 50% at 15% 15%, rgba(10,132,255,0.22), transparent 65%),
-        radial-gradient(50% 45% at 85% 20%, rgba(191,90,242,0.18), transparent 65%),
-        radial-gradient(55% 45% at 50% 90%, rgba(16,185,129,0.14), transparent 65%),
-        #060912;
-      transition: background 0.4s ease;
+        radial-gradient(circle at 12% 18%, rgba(56, 189, 248, 0.22), transparent 38%),
+        radial-gradient(circle at 86% 14%, rgba(168, 85, 247, 0.24), transparent 40%),
+        radial-gradient(circle at 50% 92%, rgba(14, 165, 233, 0.14), transparent 45%),
+        linear-gradient(135deg, var(--bg-1), var(--bg-2) 52%, var(--bg-3));
+      background-attachment: fixed;
     }
-    .theme-batik-indigo .aurora-bg {
-      background-color: #090f24;
-      background-image:
-        radial-gradient(circle at 20% 20%, rgba(56, 189, 248, 0.16), transparent 55%),
-        radial-gradient(circle at 80% 80%, rgba(251, 191, 36, 0.12), transparent 50%),
-        url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%2338bdf8' stroke-opacity='0.14' stroke-width='1.2'%3E%3Cpath d='M40 0C48 20 60 32 80 40C60 48 48 60 40 80C32 60 20 48 0 40C20 32 32 20 40 0Z'/%3E%3Ccircle cx='40' cy='40' r='10'/%3E%3Ccircle cx='40' cy='40' r='3' fill='%23fbbf24' fill-opacity='0.28'/%3E%3Ccircle cx='0' cy='0' r='8'/%3E%3Ccircle cx='80' cy='0' r='8'/%3E%3Ccircle cx='0' cy='80' r='8'/%3E%3Ccircle cx='80' cy='80' r='8'/%3E%3C/g%3E%3C/svg%3E");
+
+    body[data-theme="midnight"] {
+      --bg-1: #000000;
+      --bg-2: #050509;
+      --bg-3: #0a0a12;
     }
-    .theme-batik-gold .aurora-bg {
-      background-color: #14100b;
-      background-image:
-        radial-gradient(circle at 15% 25%, rgba(245, 158, 11, 0.16), transparent 55%),
-        radial-gradient(circle at 85% 75%, rgba(217, 119, 6, 0.12), transparent 50%),
-        url("data:image/svg+xml,%3Csvg width='72' height='72' viewBox='0 0 72 72' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23f59e0b' stroke-opacity='0.15' stroke-width='1.1'%3E%3Cpath d='M36 6C44 18 54 28 66 36C54 44 44 54 36 66C28 54 18 44 6 36C18 28 28 18 36 6Z'/%3E%3Cpath d='M36 20C40 28 44 32 52 36C44 40 40 44 36 52C32 44 28 40 20 36C28 32 32 28 36 20Z'/%3E%3Ccircle cx='36' cy='36' r='4' fill='%23f59e0b' fill-opacity='0.22'/%3E%3C/g%3E%3C/svg%3E");
+    body[data-theme="batik-emerald"] {
+      --bg-1: #041c18;
+      --bg-2: #06372e;
+      --bg-3: #092c27;
+      --accent: #10b981;
+      --accent-2: #34d399;
     }
-    .theme-batik-teal .aurora-bg {
-      background-color: #06181a;
-      background-image:
-        radial-gradient(circle at 20% 15%, rgba(20, 184, 166, 0.2), transparent 55%),
-        radial-gradient(circle at 80% 85%, rgba(244, 114, 182, 0.12), transparent 50%),
-        url("data:image/svg+xml,%3Csvg width='64' height='64' viewBox='0 0 64 64' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%232dd4bf' stroke-opacity='0.15' stroke-width='1.1'%3E%3Ccircle cx='32' cy='32' r='18'/%3E%3Ccircle cx='32' cy='32' r='6'/%3E%3Cpath d='M32 0V14M32 50V64M0 32H14M50 32H64M9 9L19 19M45 45L55 55M55 9L45 19M19 45L9 55'/%3E%3Ccircle cx='32' cy='32' r='2' fill='%23f472b6' fill-opacity='0.35'/%3E%3C/g%3E%3C/svg%3E");
+    body[data-theme="batik-royal"] {
+      --bg-1: #120929;
+      --bg-2: #24104e;
+      --bg-3: #181a4a;
+      --accent: #818cf8;
+      --accent-2: #c084fc;
     }
-    .theme-midnight .aurora-bg { background: #000000; }
-    .glass-card {
-      background: rgba(18, 25, 42, var(--glass-alpha));
-      backdrop-filter: blur(36px) saturate(210%);
-      -webkit-backdrop-filter: blur(36px) saturate(210%);
-      border: 1px solid rgba(255,255,255,0.14);
-      box-shadow: 0 12px 40px rgba(0,0,0,0.28), inset 0 1px 0 rgba(255,255,255,0.18);
+    body[data-theme="batik-sunset"] {
+      --bg-1: #1d0c11;
+      --bg-2: #3c1421;
+      --bg-3: #2a180d;
+      --accent: #fb7185;
+      --accent-2: #fbbf24;
     }
-    .floating-pill {
-      background: rgba(18, 24, 38, 0.72);
-      backdrop-filter: blur(32px) saturate(200%);
-      -webkit-backdrop-filter: blur(32px) saturate(200%);
-      border: 1px solid rgba(255,255,255,0.16);
-      box-shadow: 0 16px 40px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.2);
-      transform-origin: center bottom;
-      will-change: transform, opacity;
-      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+
+    .glass {
+      background: rgba(255, 255, 255, var(--glass-alpha));
+      backdrop-filter: blur(22px) saturate(160%);
+      -webkit-backdrop-filter: blur(22px) saturate(160%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.30);
     }
-    .floating-pill.pill-compact {
-      transform: scale(0.86) translateY(6px);
-      opacity: 0.9;
+
+    /* Top Header — only visible on Home tab */
+    #top-header {
+      position: fixed;
+      top: max(12px, env(safe-area-inset-top));
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(calc(100% - 24px), 920px);
+      z-index: 40;
+      border-radius: 24px;
+      padding: 16px 20px;
+      transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    #mobile-nav-indicator {
-      position: absolute;
-      top: 6px;
-      bottom: 6px;
-      left: 6px;
+    #top-header.compact {
+      width: fit-content;
+      min-width: 210px;
+      padding: 8px 18px;
       border-radius: 9999px;
-      background: rgba(255, 255, 255, 0.16);
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.24);
-      pointer-events: none;
-      will-change: transform, width;
-      transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), width 0.36s cubic-bezier(0.22, 1, 0.36, 1);
-      z-index: 0;
+      background: rgba(15, 23, 42, 0.42);
+      border-color: rgba(255, 255, 255, 0.18);
     }
-    @keyframes navTapBounce {
-      0% { transform: scale(1); }
-      40% { transform: scale(0.9); }
-      75% { transform: scale(1.06); }
-      100% { transform: scale(1); }
+    #top-header.compact #header-greeting,
+    #top-header.compact #header-lock-btn {
+      display: none;
     }
-    .nav-tap-bounce {
-      animation: navTapBounce 0.32s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    #app-header {
-      transition: padding 0.3s cubic-bezier(0.22, 1, 0.36, 1), background 0.3s ease;
-    }
-    #app-header .header-inner {
-      transition: padding 0.3s cubic-bezier(0.22, 1, 0.36, 1), border-radius 0.3s ease, background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
-    }
-    #app-header #header-title {
-      max-height: 2rem;
-      opacity: 1;
-      overflow: hidden;
-      transition: max-height 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
-    }
-    #app-header.header-compact {
-      padding-top: 0.45rem;
-      padding-bottom: 0.25rem;
-    }
-    #app-header.header-compact .header-inner {
-      padding-top: 0.38rem;
-      padding-bottom: 0.38rem;
-      border-radius: 9999px;
-      background: rgba(12, 18, 30, 0.18);
-      backdrop-filter: blur(18px) saturate(180%);
-      -webkit-backdrop-filter: blur(18px) saturate(180%);
-      border-color: rgba(255, 255, 255, 0.08);
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.18);
-    }
-    #app-header.header-compact #header-title {
-      max-height: 0;
-      opacity: 0;
+    #top-header.compact #header-clock {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #e2e8f0;
+      text-align: center;
       margin: 0;
     }
-    .nav-spring { transition: transform 0.38s cubic-bezier(0.32, 0.72, 0, 1), background-color 0.25s ease, color 0.25s ease; }
-    .view-enter { animation: viewFade 0.28s cubic-bezier(0.32, 0.72, 0, 1); }
-    @keyframes viewFade { from { opacity: 0; transform: translateY(8px) scale(0.99); } to { opacity: 1; transform: translateY(0) scale(1); } }
-    .pb-safe { padding-bottom: max(1rem, env(safe-area-inset-bottom)); }
+    #top-header.hidden-tab {
+      display: none !important;
+    }
+
+    /* Floating Bottom Nav (mobile) */
+    #floating-nav {
+      position: fixed;
+      bottom: max(14px, env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%) scale(1);
+      z-index: 50;
+      border-radius: 9999px;
+      padding: 6px;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #floating-nav.nav-compact {
+      transform: translateX(-50%) scale(0.92);
+    }
+
+    .nav-btn {
+      position: relative;
+      z-index: 1;
+      transition: transform 0.15s ease, color 0.2s ease;
+    }
+    .nav-btn:active { transform: scale(0.92); }
+    .nav-btn.active {
+      color: #fff;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.35), rgba(168, 85, 247, 0.35));
+      border: 1px solid rgba(255, 255, 255, 0.22);
+    }
+
+    @media (min-width: 1024px) {
+      #desktop-sidebar { display: flex; }
+      #floating-nav { display: none; }
+      #app-content { margin-left: 260px; }
+      #top-header {
+        left: calc(50% + 130px);
+        width: min(calc(100% - 310px), 920px);
+      }
+    }
   </style>
 </head>
-<body class="antialiased selection:bg-apple-blue/30">
-  <div class="aurora-bg"></div>
-  <div id="toast" class="fixed top-4 right-4 z-[999] hidden rounded-2xl bg-slate-900/90 text-white px-4 py-2.5 text-xs font-semibold shadow-2xl border border-white/15 backdrop-blur-xl"></div>
+<body>
 
-  <!-- Auth Gate -->
-  <div id="auth-screen" class="hidden fixed inset-0 z-[995] flex items-center justify-center bg-slate-950/95 backdrop-blur-2xl p-5">
-    <div class="w-full max-w-sm rounded-3xl glass-card p-6 space-y-5">
-      <div class="text-center space-y-2">
-        <div class="mx-auto w-14 h-14 rounded-2xl bg-gradient-to-br from-apple-blue via-apple-indigo to-apple-purple flex items-center justify-center shadow-lg">
-          <svg class="w-7 h-7 text-white" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z"/></svg>
-        </div>
-        <h2 id="auth-title" class="text-xl font-bold">Welcome to Life Hub</h2>
-        <p id="auth-subtitle" class="text-xs text-slate-400">Create your private account to protect your personal data</p>
+  <!-- AUTH OVERLAY (Mobile Number + OTP + Optional Biometric) -->
+  <div id="auth-overlay" class="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-[#060916]/95 backdrop-blur-2xl">
+    <div class="glass w-full max-w-md rounded-3xl p-7 text-center">
+      <div class="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-sky-400 to-purple-500 shadow-lg">
+        <i data-lucide="sparkles" class="h-7 w-7 text-white"></i>
       </div>
+      <h1 class="text-2xl font-bold tracking-tight">Life Hub</h1>
+      <p id="auth-subtitle" class="mt-1 text-xs text-slate-300">Sign in securely with your mobile number</p>
 
-      <!-- Quick Sign-In Options: Passkey, Apple, Google -->
-      <div class="space-y-2">
-        <button type="button" onclick="handlePasskeyLogin()" class="w-full rounded-2xl bg-gradient-to-r from-apple-blue to-apple-indigo py-2.5 px-4 text-xs font-semibold text-white flex items-center justify-center gap-2 hover:opacity-90 transition shadow-md">
-          <i data-lucide="fingerprint" class="w-4 h-4"></i>
-          <span>Continue with Passkey (Face ID / Touch ID)</span>
+      <!-- Step 1: Mobile Number -->
+      <div id="auth-step-phone" class="mt-6 space-y-4 text-left">
+        <label class="block text-xs font-medium text-slate-300">Mobile Number</label>
+        <div class="flex gap-2">
+          <select id="auth-country" class="rounded-2xl bg-white/10 border border-white/15 px-3 py-3 text-sm text-white outline-none">
+            <option value="+60" class="text-slate-900">+60</option>
+            <option value="+65" class="text-slate-900">+65</option>
+            <option value="+91" class="text-slate-900">+91</option>
+            <option value="+1" class="text-slate-900">+1</option>
+          </select>
+          <input id="auth-phone" type="tel" inputmode="numeric" placeholder="12 345 6789"
+            class="flex-1 rounded-2xl bg-white/10 border border-white/15 px-4 py-3 text-sm text-white placeholder-slate-400 outline-none focus:border-sky-400" />
+        </div>
+        <button onclick="sendOtp()" class="w-full rounded-2xl bg-gradient-to-r from-sky-500 to-purple-500 py-3.5 text-sm font-semibold text-white shadow-lg active:scale-[0.98] transition">
+          Send OTP
         </button>
-        <div class="grid grid-cols-2 gap-2">
-          <button type="button" onclick="handleSocialLogin('Apple')" class="rounded-2xl bg-white text-slate-950 py-2.5 px-3 text-xs font-semibold flex items-center justify-center gap-2 hover:bg-slate-200 transition">
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M16.365 1.43c0 1.14-.493 2.27-1.177 3.08-.744.9-1.99 1.57-2.987 1.57-.12 0-.23-.02-.3-.03-.01-.06-.04-.22-.04-.39 0-1.15.572-2.27 1.206-2.98.804-.94 2.142-1.64 3.248-1.68.03.13.05.28.05.43zm4.565 15.71c-.03.07-.463 1.58-1.518 3.12-.945 1.34-1.94 2.71-3.43 2.71-1.517 0-1.9-.88-3.63-.88-1.698 0-2.302.91-3.67.91-1.377 0-2.332-1.26-3.428-2.8-1.287-1.82-2.323-4.63-2.323-7.28 0-4.28 2.797-6.55 5.552-6.55 1.448 0 2.675.95 3.6.95.865 0 2.222-1.01 3.902-1.01.613 0 2.886.06 4.374 2.19-.13.09-2.383 1.37-2.383 4.19 0 3.26 2.854 4.42 2.955 4.45z"/></svg>
-            <span>Apple</span>
-          </button>
-          <button type="button" onclick="handleSocialLogin('Google')" class="rounded-2xl bg-white/10 border border-white/15 text-white py-2.5 px-3 text-xs font-semibold flex items-center justify-center gap-2 hover:bg-white/20 transition">
-            <svg class="w-4 h-4" viewBox="0 0 24 24"><path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.3-1.5 3.9-5.5 3.9-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.7 3.4 14.6 2.5 12 2.5 6.8 2.5 2.5 6.8 2.5 12s4.3 9.5 9.5 9.5c5.5 0 9.1-3.9 9.1-9.3 0-.6-.1-1.1-.2-1.6H12z"/></svg>
-            <span>Google</span>
-          </button>
-        </div>
       </div>
 
-      <div class="flex items-center gap-3 text-[10px] text-slate-400">
-        <div class="flex-1 h-px bg-white/10"></div>
-        <span>OR USE EMAIL</span>
-        <div class="flex-1 h-px bg-white/10"></div>
+      <!-- Step 2: 6-Digit OTP -->
+      <div id="auth-step-otp" class="mt-6 hidden space-y-4 text-left">
+        <div class="rounded-2xl bg-sky-500/15 border border-sky-400/30 px-4 py-2.5 text-xs text-sky-200 flex items-center justify-between">
+          <span>Demo OTP code:</span>
+          <strong id="demo-otp-badge" class="tracking-widest text-sm text-white">------</strong>
+        </div>
+        <input id="auth-otp-input" type="tel" inputmode="numeric" maxlength="6" placeholder="Enter 6-digit OTP"
+          class="w-full rounded-2xl bg-white/10 border border-white/15 px-4 py-3 text-center text-lg tracking-[0.35em] text-white outline-none focus:border-sky-400" />
+        <button onclick="verifyOtp()" class="w-full rounded-2xl bg-gradient-to-r from-sky-500 to-purple-500 py-3.5 text-sm font-semibold text-white shadow-lg active:scale-[0.98] transition">
+          Verify & Continue
+        </button>
+        <button onclick="showAuthStep('phone')" class="w-full py-1.5 text-xs text-slate-400 hover:text-white">
+          Change mobile number
+        </button>
       </div>
 
-      <div class="grid grid-cols-2 gap-1 rounded-2xl bg-white/5 p-1">
-        <button type="button" id="tab-signup" onclick="setAuthMode('signup')" class="rounded-xl py-2 text-xs font-semibold bg-apple-blue text-white transition">Sign Up</button>
-        <button type="button" id="tab-login" onclick="setAuthMode('login')" class="rounded-xl py-2 text-xs font-semibold text-slate-300 hover:text-white transition">Sign In</button>
+      <!-- Step 3: Optional Biometric Setup -->
+      <div id="auth-step-bio" class="mt-6 hidden space-y-3">
+        <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-sky-500/20 text-sky-300">
+          <i data-lucide="fingerprint" class="h-6 w-6"></i>
+        </div>
+        <h2 class="text-base font-semibold">Enable Biometric Login?</h2>
+        <p class="text-xs text-slate-300">Unlock Life Hub instantly next time with Face ID or Touch ID.</p>
+        <button onclick="enableBiometric()" class="w-full rounded-2xl bg-gradient-to-r from-sky-500 to-purple-500 py-3 text-sm font-semibold text-white">
+          Enable Face ID / Touch ID
+        </button>
+        <button onclick="finishLogin()" class="w-full rounded-2xl bg-white/10 py-3 text-sm font-medium text-slate-200 hover:bg-white/15">
+          Skip for Now
+        </button>
       </div>
-      <form id="auth-form" onsubmit="handleAuthSubmit(event)" class="space-y-3">
-        <div id="auth-name-wrap">
-          <label class="block text-[11px] text-slate-400 mb-1">Full Name</label>
-          <input id="auth-name" type="text" placeholder="Balu" class="w-full rounded-2xl bg-white/10 border border-white/15 px-3.5 py-2.5 text-sm outline-none focus:border-apple-blue" />
-        </div>
-        <div>
-          <label class="block text-[11px] text-slate-400 mb-1">Email Address</label>
-          <input id="auth-email" type="email" required placeholder="you@example.com" class="w-full rounded-2xl bg-white/10 border border-white/15 px-3.5 py-2.5 text-sm outline-none focus:border-apple-blue" />
-        </div>
-        <div>
-          <label class="block text-[11px] text-slate-400 mb-1">Password (min 6 characters)</label>
-          <input id="auth-password" type="password" required minlength="6" placeholder="••••••••" class="w-full rounded-2xl bg-white/10 border border-white/15 px-3.5 py-2.5 text-sm outline-none focus:border-apple-blue" />
-        </div>
-        <p id="auth-error" class="text-xs text-rose-400 hidden"></p>
-        <button id="auth-submit-btn" type="submit" class="w-full rounded-2xl bg-apple-blue py-3 text-sm font-semibold text-white hover:opacity-90 transition">Create Private Account</button>
-      </form>
-      <p class="text-[10px] text-center text-slate-400">Passkeys & passwords stay protected on your device.</p>
+
+      <p id="auth-msg" class="mt-4 min-h-[1.25rem] text-xs text-rose-300"></p>
+      <p class="mt-2 text-[11px] text-slate-400">Protected locally on your device.</p>
     </div>
   </div>
 
-  <!-- App Shell -->
-  <div class="min-h-screen flex flex-col lg:flex-row">
-    <aside class="hidden lg:flex flex-col w-64 shrink-0 p-4 sticky top-0 h-screen">
-      <div class="glass-card rounded-3xl flex-1 flex flex-col p-4">
-        <div class="flex items-center gap-3 px-2 pb-5">
-          <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-apple-blue via-apple-indigo to-apple-purple flex items-center justify-center shadow-lg shrink-0">
-            <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z"/></svg>
-          </div>
-          <div class="min-w-0">
-            <div class="font-bold text-sm truncate">Life Hub</div>
-            <div id="sidebar-name" class="text-[11px] text-slate-400 truncate">Balu</div>
-          </div>
+  <!-- DESKTOP SIDEBAR -->
+  <aside id="desktop-sidebar" class="hidden fixed inset-y-0 left-0 w-[260px] flex-col justify-between p-5 border-r border-white/10 bg-black/25 backdrop-blur-xl z-40">
+    <div>
+      <div class="flex items-center gap-3 px-2 mb-8">
+        <div class="h-10 w-10 rounded-2xl bg-gradient-to-br from-sky-400 to-purple-500 flex items-center justify-center shadow-lg">
+          <i data-lucide="sparkles" class="w-5 h-5 text-white"></i>
         </div>
-        <nav id="desktop-nav" class="relative flex flex-col gap-1 flex-1"></nav>
+        <div>
+          <div class="font-bold tracking-tight">Life Hub</div>
+          <div class="text-[11px] text-slate-400">Personal OS</div>
+        </div>
       </div>
-    </aside>
-
-    <div class="flex-1 flex flex-col min-w-0 pb-28 lg:pb-10">
-      <header id="app-header" class="fixed top-0 left-0 right-0 lg:left-64 z-30 px-4 sm:px-6 pt-4 pb-2 will-change-transform">
-        <div class="header-inner glass-card rounded-3xl px-4 sm:px-5 py-3 flex items-center justify-between gap-3">
-          <div class="min-w-0">
-            <h1 id="header-title" class="text-base sm:text-lg font-bold truncate">Good Evening, Balu</h1>
-            <p id="live-clock" class="text-[11px] sm:text-xs text-slate-400 font-medium tabular-nums">Loading date & time...</p>
-          </div>
-          <div class="flex items-center gap-2 shrink-0">
-            <button onclick="signOutApp()" title="Test Login Screen" class="w-9 h-9 rounded-full bg-white/10 hover:bg-rose-500/30 flex items-center justify-center transition">
-              <i data-lucide="log-out" class="w-4 h-4"></i>
-            </button>
-            <button onclick="setView('settings')" class="w-9 h-9 rounded-full bg-gradient-to-br from-apple-blue to-apple-purple text-white text-xs font-bold flex items-center justify-center shadow-md">
-              <span id="avatar-initials">BL</span>
-            </button>
-          </div>
-        </div>
-      </header>
-      <main id="main-content" class="flex-1 px-4 sm:px-6 pt-24 max-w-5xl w-full mx-auto"></main>
+      <nav id="sidebar-nav" class="space-y-1.5"></nav>
     </div>
-  </div>
+    <button onclick="lockApp()" class="glass flex items-center justify-center gap-2 rounded-2xl py-2.5 text-xs font-medium text-slate-200 hover:bg-white/15">
+      <i data-lucide="lock" class="w-4 h-4"></i>
+      <span>Lock App</span>
+    </button>
+  </aside>
 
-  <div class="lg:hidden fixed bottom-0 left-0 right-0 z-40 flex justify-center px-4 pb-safe pointer-events-none">
-    <nav id="mobile-nav" class="pointer-events-auto floating-pill relative rounded-full p-1.5 flex items-center max-w-xs w-full justify-between"></nav>
-  </div>
+  <!-- TOP HEADER (Shown ONLY on Home tab) -->
+  <header id="top-header" class="glass flex items-center justify-between gap-3">
+    <div class="min-w-0">
+      <h1 id="header-greeting" class="text-xl font-bold tracking-tight truncate">Good afternoon, Balu</h1>
+      <p id="header-clock" class="text-xs text-slate-300 mt-0.5">--</p>
+    </div>
+    <button id="header-lock-btn" onclick="lockApp()" title="Lock App"
+      class="h-10 w-10 shrink-0 rounded-full bg-white/10 border border-white/15 flex items-center justify-center text-slate-200 hover:bg-white/20">
+      <i data-lucide="log-out" class="w-4 h-4"></i>
+    </button>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main id="app-content" class="min-h-screen px-4 pb-28">
+    <div id="view-container" class="mx-auto max-w-4xl space-y-5"></div>
+  </main>
+
+  <!-- FLOATING MOBILE NAV -->
+  <nav id="floating-nav" class="glass flex items-center gap-1"></nav>
 
   <script>
     const REQUIRE_LOGIN = true;
-
-    const I18N = {
-      en: {
-        nav_dashboard: 'Home', nav_work: 'Work', nav_finance: 'Finance', nav_assistant: 'Assistant', nav_wellness: 'Wellness', nav_settings: 'Sync & Lock',
-        greet_morning: 'Good Morning', greet_afternoon: 'Good Afternoon', greet_evening: 'Good Evening',
-        overall_title: 'Overall Life Performance', overall_sub: 'Combined score across Work, Gym, Yoga, Studies, Habits & Tasks',
-        today_planner: "Today's Planner & Tomorrow", daily_motivation: 'Daily Motivation', new_quote: 'New Quote',
-        pending: 'Pending', completed: 'Completed', skipped: 'Skipped',
-        house_commitments: 'House Commitments', settings_title: 'Profile, Appearance & Language', save_settings: 'Save Settings'
-      },
-      ms: {
-        nav_dashboard: 'Utama', nav_work: 'Kerja', nav_finance: 'Kewangan', nav_assistant: 'Pembantu', nav_wellness: 'Kesihatan', nav_settings: 'Tetapan',
-        greet_morning: 'Selamat Pagi', greet_afternoon: 'Selamat Tengahari', greet_evening: 'Selamat Petang',
-        overall_title: 'Prestasi Hidup Keseluruhan', overall_sub: 'Skor gabungan Kerja, Gim, Yoga, Belajar, Tabiat & Tugasan',
-        today_planner: 'Perancang Hari Ini & Esok', daily_motivation: 'Motivasi Harian', new_quote: 'Petikan Baru',
-        pending: 'Tertangguh', completed: 'Selesai', skipped: 'Dilangkau',
-        house_commitments: 'Komitmen Rumah', settings_title: 'Profil, Penampilan & Bahasa', save_settings: 'Simpan Tetapan'
-      },
-      ta: {
-        nav_dashboard: 'முகப்பு', nav_work: 'வேலை', nav_finance: 'நிதி', nav_assistant: 'உதவியாளர்', nav_wellness: 'நலம்', nav_settings: 'அமைப்புகள்',
-        greet_morning: 'காலை வணக்கம்', greet_afternoon: 'மதிய வணக்கம்', greet_evening: 'மாலை வணக்கம்',
-        overall_title: 'மொத்த வாழ்க்கை செயல்திறன்', overall_sub: 'வேலை, ஜிம், யோகா, படிப்பு, பழக்கங்கள் & பணிகளின் மதிப்பெண்',
-        today_planner: 'இன்றைய & நாளைய திட்டம்', daily_motivation: 'தினசரி உந்துதல்', new_quote: 'புதிய மேற்கோள்',
-        pending: 'நிலுவையில்', completed: 'முடிந்தது', skipped: 'தவிர்க்கப்பட்டது',
-        house_commitments: 'வீட்டுக் கடமைகள்', settings_title: 'சுயவிவரம், தோற்றம் & மொழி', save_settings: 'அமைப்புகளை சேமி'
-      }
-    };
-
-    let lastNavIdx = 0;
-    function updateMobileNavIndicator(activeIdx, animateFromLast = false) {
-      const nav = document.getElementById('mobile-nav');
-      const indicator = document.getElementById('mobile-nav-indicator');
-      if (!nav || !indicator) return;
-      const btns = nav.querySelectorAll('[data-nav-btn="true"]');
-      const target = btns[activeIdx];
-      if (!target) return;
-      if (animateFromLast && btns[lastNavIdx] && lastNavIdx !== activeIdx) {
-        const prev = btns[lastNavIdx];
-        indicator.style.transition = 'none';
-        indicator.style.width = `${prev.offsetWidth}px`;
-        indicator.style.transform = `translateX(${prev.offsetLeft - 6}px)`;
-        void indicator.offsetWidth;
-        indicator.style.transition = 'transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), width 0.34s cubic-bezier(0.22, 1, 0.36, 1)';
-      }
-      indicator.style.width = `${target.offsetWidth}px`;
-      indicator.style.transform = `translateX(${target.offsetLeft - 6}px)`;
-      lastNavIdx = activeIdx;
-    }
-
-    const CURRENCIES = [
-      { code: 'SGD', label: 'Singapore Dollar (SGD)' },
-      { code: 'MYR', label: 'Malaysian Ringgit (MYR)' },
-      { code: 'USD', label: 'US Dollar (USD)' },
-      { code: 'INR', label: 'Indian Rupee (INR)' },
-      { code: 'GBP', label: 'British Pound (GBP)' },
-      { code: 'EUR', label: 'Euro (EUR)' },
-      { code: 'AUD', label: 'Australian Dollar (AUD)' },
-      { code: 'THB', label: 'Thai Baht (THB)' },
-      { code: 'IDR', label: 'Indonesian Rupiah (IDR)' },
-      { code: 'JPY', label: 'Japanese Yen (JPY)' }
-    ];
-
-    const QUOTES = [
-      "Small daily discipline creates massive freedom.",
-      "Consistency beats intensity when building the life you want.",
-      "Rest is part of the plan — not a sign of failure.",
-      "Every shift, every workout, every ringgit saved compounds.",
-      "Protect your energy and keep moving forward.",
-      "Celebrate small wins — you earned them."
-    ];
-
-    function t(key) {
-      const lang = state?.profile?.lang || 'en';
-      return (I18N[lang] && I18N[lang][key]) || I18N.en[key] || key;
-    }
+    const STORAGE_KEY = 'life_hub_state_v2';
 
     const DEFAULT_STATE = {
-      profile: {
-        name: 'Balu',
-        currency: 'SGD',
-        lang: 'en',
-        otRateType: 'hourly',
-        otRate: 12,
-        otMultiplier: 1.5,
-        sgdToMyr: 3.45,
-        fontStyle: 'inter',
-        glassOpacity: 0.45,
-        theme: 'aurora',
-        cloudSyncUrl: ''
-      },
-      rewardFreqDays: 7,
-      lastRewardClaimed: '',
-      quoteOffset: 0,
-      view: 'dashboard',
-      homeOrder: ['shifts', 'performance', 'planner', 'motivation'],
-      editHomeLayout: false,
+      name: 'Balu',
+      theme: 'aurora',
+      lang: 'en',
+      currency: 'MYR',
+      font: 'Inter',
+      glassOpacity: 10,
+      otRate: 18.5,
+      phBonus: 120,
+      fxRate: 3.30,
+      sgdSalary: 2800,
+      commuteStart: null,
       commuteLogs: [],
-      activeCommuteStart: null,
-      activeCommuteCheckpoint: 'Woodlands',
-      commitmentHistory: [],
-      sgPublicHolidays: [
-        '2026-01-01','2026-02-17','2026-02-18','2026-03-20','2026-04-03',
-        '2026-05-01','2026-05-27','2026-05-31','2026-08-09','2026-11-08','2026-12-25',
-        '2027-01-01','2027-02-06','2027-02-07','2027-03-10','2027-03-26',
-        '2027-05-01','2027-05-16','2027-05-20','2027-08-09','2027-10-29','2027-12-25'
+      todayShift: { label: 'Morning Shift', time: '08:00 AM – 04:00 PM', status: 'Confirmed' },
+      tomorrowShift: { label: 'Afternoon Shift', time: '02:00 PM – 10:00 PM', status: 'Scheduled' },
+      weekShifts: [
+        { day: 'Mon', hrs: 8, ot: 2, ph: false },
+        { day: 'Tue', hrs: 8, ot: 3, ph: false },
+        { day: 'Wed', hrs: 8, ot: 0, ph: false },
+        { day: 'Thu', hrs: 8, ot: 2, ph: true },
+        { day: 'Fri', hrs: 8, ot: 1, ph: false },
+        { day: 'Sat', hrs: 4, ot: 0, ph: false },
+        { day: 'Sun', hrs: 0, ot: 0, ph: false }
       ],
-      weeklySchedule: [
-        { date: '2026-12-28', day: 'Mon', shift: '9 to 7', hours: 9, otHours: 0, type: 'WORK', note: '' },
-        { date: '2026-12-29', day: 'Tue', shift: '11 to 11', hours: 9, otHours: 2, type: 'WORK', note: 'OT: 11am-1pm' },
-        { date: '2026-12-30', day: 'Wed', shift: '1 to 11', hours: 9, otHours: 0, type: 'WORK', note: '' },
-        { date: '2026-12-31', day: 'Thu', shift: '11 to 11', hours: 9, otHours: 2, type: 'WORK', note: 'OT: 11am-1pm' },
-        { date: '2027-01-01', day: 'Fri', shift: 'OD', hours: 0, otHours: 0, type: 'OFF', note: 'Off Day • SG PH (New Year)' },
-        { date: '2027-01-02', day: 'Sat', shift: 'RD', hours: 0, otHours: 0, type: 'OFF', note: 'Rest Day' },
-        { date: '2027-01-03', day: 'Sun', shift: '9 to 6', hours: 8, otHours: 0, type: 'WORK', note: '' }
+      tasks: [
+        { id: 1, text: 'Check tomorrow shift roster', done: false },
+        { id: 2, text: 'Pay monthly WiFi bill', done: true },
+        { id: 3, text: '30 min gym / stretching', done: false }
+      ],
+      bills: [
+        { id: 1, name: 'House Rent', amount: 1200, status: 'pending' },
+        { id: 2, name: 'Electricity & Water', amount: 185, status: 'paid' },
+        { id: 3, name: 'Internet / WiFi', amount: 129, status: 'pending' }
       ],
       habits: [
-        { id: 'h1', name: 'Drink 2L Water', doneToday: false },
-        { id: 'h2', name: 'Stretch / Walk 20 mins', doneToday: false }
-      ],
-      performanceTargets: { gymDone: 6, gymTotal: 8, yogaDone: 3, yogaTotal: 5, studyDone: 2, studyTotal: 4 },
-      commitments: [
-        { id: 'c1', name: 'House Rent', dueAmount: 1200, paidAmount: 0, currency: 'MYR', dueDate: '2026-12-28', paidDate: '', status: 'pending' },
-        { id: 'c2', name: 'Electricity / Water', dueAmount: 180, paidAmount: 0, currency: 'MYR', dueDate: '2026-12-25', paidDate: '', status: 'pending' },
-        { id: 'c3', name: 'Internet / WiFi', dueAmount: 129, paidAmount: 0, currency: 'MYR', dueDate: '2026-12-20', paidDate: '', status: 'pending' }
-      ],
-      planner: [
-        { id: 'p1', date: new Date().toISOString().slice(0, 10), title: 'Check shift & commute timing', done: false },
-        { id: 'p2', date: new Date().toISOString().slice(0, 10), title: 'Drink water & pack for work', done: false }
+        { id: 1, name: 'Gym / Workout', done: false },
+        { id: 2, name: 'Yoga / Stretching', done: true },
+        { id: 3, name: 'Studies (30 min)', done: false }
       ]
     };
 
+    const I18N = {
+      en: { morning: 'Good morning', afternoon: 'Good afternoon', evening: 'Good evening', home: 'Home', work: 'Work', finance: 'Finance', assistant: 'Assistant', wellness: 'Wellness', settings: 'Settings' },
+      ms: { morning: 'Selamat pagi', afternoon: 'Selamat tengah hari', evening: 'Selamat petang', home: 'Utama', work: 'Kerja', finance: 'Kewangan', assistant: 'Pembantu', wellness: 'Kesihatan', settings: 'Tetapan' },
+      ta: { morning: 'காலை வணக்கம்', afternoon: 'மதிய வணக்கம்', evening: 'மாலை வணக்கம்', home: 'முகப்பு', work: 'பணி', finance: 'நிதி', assistant: 'உதவியாளர்', wellness: 'நலம்', settings: 'அமைப்புகள்' }
+    };
+
+    const FONTS = ['Inter', 'Poppins', 'Plus Jakarta Sans', 'Outfit', 'DM Sans', 'Space Grotesk', 'Urbanist', 'Manrope', 'Sora', 'Nunito'];
+
     let state = loadState();
+    let currentTab = 'home';
+    let generatedOtp = '';
 
     function loadState() {
       try {
-        const saved = JSON.parse(localStorage.getItem('life_hub_v2') || 'null');
-        if (!saved) return structuredClone(DEFAULT_STATE);
-        return { ...structuredClone(DEFAULT_STATE), ...saved, profile: { ...DEFAULT_STATE.profile, ...(saved.profile || {}) } };
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        return { ...structuredClone(DEFAULT_STATE), ...JSON.parse(raw) };
       } catch {
         return structuredClone(DEFAULT_STATE);
       }
     }
 
-    function saveState() { localStorage.setItem('life_hub_v2', JSON.stringify(state)); }
-    function refreshIcons() { if (window.lucide && typeof lucide.createIcons === 'function') lucide.createIcons(); }
-
-    function showToast(msg) {
-      const el = document.getElementById('toast');
-      el.textContent = msg; el.classList.remove('hidden');
-      clearTimeout(window.__toastTimer);
-      window.__toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     }
 
-    function applyTheme(theme) {
-      document.documentElement.classList.remove('theme-batik-indigo', 'theme-batik-gold', 'theme-batik-teal', 'theme-midnight');
-      if (theme === 'batik-indigo') document.documentElement.classList.add('theme-batik-indigo');
-      else if (theme === 'batik-gold') document.documentElement.classList.add('theme-batik-gold');
-      else if (theme === 'batik-teal') document.documentElement.classList.add('theme-batik-teal');
-      else if (theme === 'midnight') document.documentElement.classList.add('theme-midnight');
+    function t(key) {
+      return (I18N[state.lang] && I18N[state.lang][key]) || I18N.en[key] || key;
     }
 
-    function applyFontStyle(style) {
-      const map = {
-        inter: "'Inter', 'Noto Sans Tamil', -apple-system, BlinkMacSystemFont, sans-serif",
-        jakarta: "'Plus Jakarta Sans', 'Noto Sans Tamil', sans-serif",
-        outfit: "'Outfit', 'Noto Sans Tamil', sans-serif",
-        dmsans: "'DM Sans', 'Noto Sans Tamil', sans-serif",
-        poppins: "'Poppins', 'Noto Sans Tamil', sans-serif",
-        space: "'Space Grotesk', 'Noto Sans Tamil', sans-serif",
-        playfair: "'Playfair Display', 'Noto Sans Tamil', Georgia, serif",
-        lora: "'Lora', 'Noto Sans Tamil', Georgia, serif",
-        mono: "'JetBrains Mono', 'Noto Sans Tamil', monospace",
-        firacode: "'Fira Code', 'Noto Sans Tamil', monospace"
-      };
-      document.documentElement.style.setProperty('--app-font', map[style] || map.inter);
+    function fmtMoney(val) {
+      return `${state.currency} ${Number(val || 0).toFixed(2)}`;
     }
 
-    function applyGlassOpacity(val) {
-      const num = Math.min(0.85, Math.max(0.04, Number(val)));
-      document.documentElement.style.setProperty('--glass-alpha', String(num));
-      const label = document.getElementById('glass-opacity-label');
-      if (label) label.textContent = `${Math.round(num * 100)}%`;
+    /* ---------------- AUTH FLOW ---------------- */
+    function showAuthStep(step) {
+      document.getElementById('auth-step-phone').classList.toggle('hidden', step !== 'phone');
+      document.getElementById('auth-step-otp').classList.toggle('hidden', step !== 'otp');
+      document.getElementById('auth-step-bio').classList.toggle('hidden', step !== 'bio');
+      document.getElementById('auth-msg').textContent = '';
     }
 
-    function updateClock() {
-      const now = new Date();
-      const locale = state.profile.lang === 'ms' ? 'ms-MY' : state.profile.lang === 'ta' ? 'ta-IN' : 'en-GB';
-      const day = now.toLocaleDateString(locale, { weekday: 'long' });
-      const date = now.toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' });
-      const time = now.toLocaleTimeString('en-GB', { hour12: false });
-      const el = document.getElementById('live-clock');
-      if (el) el.textContent = `${day}, ${date} • ${time}`;
-
-      const hr = now.getHours();
-      const greet = hr < 12 ? t('greet_morning') : hr < 18 ? t('greet_afternoon') : t('greet_evening');
-      const title = document.getElementById('header-title');
-      if (title) title.textContent = `${greet}, ${state.profile.name || 'Friend'}`;
+    function sendOtp() {
+      const phone = document.getElementById('auth-phone').value.trim();
+      if (phone.length < 7) {
+        document.getElementById('auth-msg').textContent = 'Please enter a valid mobile number.';
+        return;
+      }
+      generatedOtp = String(Math.floor(100000 + Math.random() * 900000));
+      document.getElementById('demo-otp-badge').textContent = generatedOtp;
+      showAuthStep('otp');
     }
 
-    function isSGPublicHoliday(dateStr) { return (state.sgPublicHolidays || []).includes(dateStr); }
-
-    function calcShiftCompensation(shiftStr, totalHours, otHours, dayType, dateStr) {
-      const s = String(shiftStr || '').toLowerCase().replace(/\s+/g, '');
-      const baseRate = Number(state.profile.otRate || 12);
-      const mult = Number(state.profile.otMultiplier || 1.5);
-      const dayPay = state.profile.otRateType === 'daily' ? baseRate : baseRate * 8;
-      const hourlyOT = (state.profile.otRateType === 'daily' ? baseRate / 8 : baseRate) * mult;
-      let allowance = 0, extraPay = 0;
-      const isPH = isSGPublicHoliday(dateStr);
-      if (s.includes('11pm-9am') || s.includes('11pmto9am')) allowance = 13;
-      else if (['11-9','11to9','12-9','12to9','1-11','1to11','2-11','2to11'].some(k => s === k)) allowance = 8;
-      if (dayType === 'OD' && totalHours > 0) extraPay += totalHours * hourlyOT;
-      else if (dayType === 'RD' && totalHours > 0) extraPay += totalHours <= 4 ? dayPay : dayPay * 2;
-      else if (otHours > 0) extraPay += otHours * hourlyOT;
-      if (isPH && totalHours > 0) extraPay += dayPay;
-      return { allowance, extraPay, total: allowance + extraPay, isPH };
+    function verifyOtp() {
+      const entered = document.getElementById('auth-otp-input').value.trim();
+      if (entered !== generatedOtp) {
+        document.getElementById('auth-msg').textContent = 'Incorrect OTP code. Please try again.';
+        return;
+      }
+      showAuthStep('bio');
     }
 
-    function getDailyQuote() { return QUOTES[(new Date().getDate() + (state.quoteOffset || 0)) % QUOTES.length]; }
-    function getRewardStatus() {
-      const freq = Number(state.rewardFreqDays || 7);
-      const last = state.lastRewardClaimed ? new Date(state.lastRewardClaimed) : null;
-      const daysSince = last ? Math.floor((Date.now() - last.getTime()) / 86400000) : freq;
-      return { eligible: daysSince >= freq, daysLeft: Math.max(0, freq - daysSince) };
-    }
-
-    function renderNav() {
-      const navItems = [
-        { id: 'dashboard', label: t('nav_dashboard'), icon: 'layout-grid' },
-        { id: 'work', label: t('nav_work'), icon: 'clock' },
-        { id: 'finance', label: t('nav_finance'), icon: 'wallet' },
-        { id: 'assistant', label: t('nav_assistant'), icon: 'sparkles' },
-        { id: 'wellness', label: t('nav_wellness'), icon: 'dumbbell' },
-        { id: 'settings', label: t('nav_settings'), icon: 'settings' }
-      ];
-      document.getElementById('desktop-nav').innerHTML = navItems.map(item => {
-        const active = state.view === item.id;
-        return `<button onclick="setView('${item.id}')" class="nav-spring flex items-center gap-3 h-10 px-3.5 rounded-2xl text-sm ${active ? 'bg-apple-blue/25 text-white font-bold scale-[1.03] shadow-lg ring-1 ring-white/20' : 'text-slate-300 hover:bg-white/10 font-medium'}"><i data-lucide="${item.icon}" class="w-4 h-4 shrink-0"></i><span class="leading-none truncate">${item.label}</span></button>`;
-      }).join('');
-
-      const mItems = [{ id: 'dashboard', icon: 'home' }, { id: 'work', icon: 'clock' }, { id: 'finance', icon: 'wallet' }, { id: 'settings', icon: 'avatar' }];
-      const initials = (state.profile.name || 'BL').slice(0, 2).toUpperCase();
-      const activeIdx = Math.max(0, mItems.findIndex(i => i.id === state.view));
-      const mobileNav = document.getElementById('mobile-nav');
-      mobileNav.innerHTML = `<div id="mobile-nav-indicator"></div>` + mItems.map(item => {
-        const active = state.view === item.id;
-        if (item.icon === 'avatar') return `<button type="button" data-nav-btn="true" onclick="setView('${item.id}')" class="relative z-10 flex-1 h-10 rounded-full flex items-center justify-center transition-transform duration-300 ${active ? 'scale-105' : 'opacity-75 hover:opacity-100'}"><span class="w-6 h-6 rounded-full bg-gradient-to-br from-apple-blue to-apple-purple text-[10px] font-bold flex items-center justify-center pointer-events-none">${initials}</span></button>`;
-        return `<button type="button" data-nav-btn="true" onclick="setView('${item.id}')" class="relative z-10 flex-1 h-10 rounded-full flex items-center justify-center transition-all duration-300 ${active ? 'text-white scale-105' : 'text-slate-300 opacity-75 hover:opacity-100'}"><i data-lucide="${item.icon}" class="w-5 h-5 pointer-events-none"></i></button>`;
-      }).join('');
-      requestAnimationFrame(() => updateMobileNavIndicator(activeIdx, false));
-
-      document.getElementById('sidebar-name').textContent = state.profile.name || 'Friend';
-      document.getElementById('avatar-initials').textContent = initials;
-      refreshIcons();
-    }
-
-    window.addEventListener('resize', () => {
-      const mItems = ['dashboard', 'work', 'finance', 'settings'];
-      const activeIdx = Math.max(0, mItems.indexOf(state.view));
-      updateMobileNavIndicator(activeIdx, false);
-    });
-
-    function setView(id) {
-      const mItems = ['dashboard', 'work', 'finance', 'settings'];
-      const prevIdx = lastNavIdx;
-      const nextIdx = Math.max(0, mItems.indexOf(id));
-      state.view = id;
-      saveState();
-      renderNav();
-      requestAnimationFrame(() => {
-        lastNavIdx = prevIdx;
-        updateMobileNavIndicator(nextIdx, true);
-        const btns = document.querySelectorAll('#mobile-nav [data-nav-btn="true"]');
-        const btn = btns[nextIdx];
-        if (btn) {
-          btn.classList.remove('nav-tap-bounce');
-          void btn.offsetWidth;
-          btn.classList.add('nav-tap-bounce');
+    async function enableBiometric() {
+      const msgEl = document.getElementById('auth-msg');
+      try {
+        if (!window.PublicKeyCredential) {
+          throw new Error('not_supported');
         }
-      });
-      try {
-        renderMain();
-      } catch (err) {
-        console.error('renderMain error for view:', id, err);
-        showToast('View error: ' + err.message);
-      }
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function renderMain() {
-      const main = document.getElementById('main-content');
-      if (!main) return;
-      const cur = state.profile.currency || 'SGD';
-      const reward = getRewardStatus();
-
-      if (state.view === 'dashboard') {
-        const todayStr = new Date().toISOString().slice(0, 10);
-        const tmr = new Date(); tmr.setDate(tmr.getDate() + 1);
-        const tmrStr = tmr.toISOString().slice(0, 10);
-        const schedule = state.weeklySchedule || [];
-        const todayShift = schedule.find(s => s.date === todayStr) || schedule[0];
-        const tmrShift = schedule.find(s => s.date === tmrStr) || schedule[1];
-        const todayTasks = (state.planner || []).filter(p => p.date === todayStr);
-        const tmrTasks = (state.planner || []).filter(p => p.date === tmrStr);
-        const pt = state.performanceTargets || { gymDone: 6, gymTotal: 8, yogaDone: 3, yogaTotal: 5, studyDone: 2, studyTotal: 4 };
-        const workTotalDays = schedule.filter(s => s.type === 'WORK').length || 1;
-        const workLoggedHours = schedule.reduce((a, b) => a + Number(b.hours || 0), 0);
-        const workPct = Math.min(100, Math.round((workLoggedHours / (workTotalDays * 9)) * 100));
-        const gymPct = pt.gymTotal ? Math.min(100, Math.round((pt.gymDone / pt.gymTotal) * 100)) : 0;
-        const yogaPct = pt.yogaTotal ? Math.min(100, Math.round((pt.yogaDone / pt.yogaTotal) * 100)) : 0;
-        const studyPct = pt.studyTotal ? Math.min(100, Math.round((pt.studyDone / pt.studyTotal) * 100)) : 0;
-        const habitDone = (state.habits || []).filter(h => h.doneToday).length;
-        const habitPct = state.habits.length ? Math.round((habitDone / state.habits.length) * 100) : 0;
-        const taskDone = todayTasks.filter(t => t.done).length;
-        const taskPct = todayTasks.length ? Math.round((taskDone / todayTasks.length) * 100) : 0;
-        const overallPct = Math.round((workPct + gymPct + yogaPct + studyPct + habitPct + taskPct) / 6);
-        const perfBars = [
-          { label: 'Work', pct: workPct, color: 'bg-apple-blue', sub: `${workLoggedHours}h` },
-          { label: 'Gym', pct: gymPct, color: 'bg-emerald-500', sub: `${pt.gymDone}/${pt.gymTotal}` },
-          { label: 'Yoga', pct: yogaPct, color: 'bg-purple-500', sub: `${pt.yogaDone}/${pt.yogaTotal}` },
-          { label: 'Studies', pct: studyPct, color: 'bg-amber-400', sub: `${pt.studyDone}/${pt.studyTotal}` },
-          { label: 'Habits', pct: habitPct, color: 'bg-cyan-400', sub: `${habitDone}/${state.habits.length}` },
-          { label: 'Tasks', pct: taskPct, color: 'bg-rose-400', sub: `${taskDone}/${todayTasks.length}` }
-        ];
-        const order = (state.homeOrder && state.homeOrder.length === 4) ? state.homeOrder : ['shifts', 'performance', 'planner', 'motivation'];
-        const editBar = (id, idx) => state.editHomeLayout ? `
-          <div class="flex items-center justify-end gap-1.5 mb-2">
-            <span class="text-[10px] uppercase tracking-wider text-slate-400 mr-auto font-semibold">${id}</span>
-            <button type="button" onclick="moveHomeCard(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} class="rounded-lg bg-white/10 hover:bg-white/20 disabled:opacity-30 px-2.5 py-1 text-xs font-bold">↑</button>
-            <button type="button" onclick="moveHomeCard(${idx}, 1)" ${idx === order.length - 1 ? 'disabled' : ''} class="rounded-lg bg-white/10 hover:bg-white/20 disabled:opacity-30 px-2.5 py-1 text-xs font-bold">↓</button>
-          </div>` : '';
-
-        const sections = {
-          shifts: `
-            <section class="grid grid-cols-2 gap-3">
-              <div class="rounded-3xl glass-card p-4 space-y-1">
-                <div class="flex items-center justify-between"><span class="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Today (${todayShift?.day || ''})</span><span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${todayShift?.type === 'OFF' ? 'bg-amber-500/20 text-amber-300' : 'bg-apple-blue/20 text-apple-blue'}">${todayShift?.type || 'WORK'}</span></div>
-                <div class="text-xl font-bold">${todayShift?.shift || '—'}</div>
-                <div class="text-[11px] text-slate-400 truncate">${todayShift?.hours || 0}h ${todayShift?.note ? '• ' + todayShift.note : ''}</div>
-              </div>
-              <div class="rounded-3xl glass-card p-4 space-y-1">
-                <div class="flex items-center justify-between"><span class="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Tomorrow (${tmrShift?.day || ''})</span><span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${tmrShift?.type === 'OFF' ? 'bg-amber-500/20 text-amber-300' : 'bg-emerald-500/20 text-emerald-300'}">${tmrShift?.type || 'WORK'}</span></div>
-                <div class="text-xl font-bold">${tmrShift?.shift || '—'}</div>
-                <div class="text-[11px] text-slate-400 truncate">${tmrShift?.hours || 0}h ${tmrShift?.note ? '• ' + tmrShift.note : ''}</div>
-              </div>
-            </section>`,
-          performance: `
-            <section class="rounded-3xl glass-card p-5 space-y-3">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <div><h2 class="font-semibold text-sm">${t('overall_title')}</h2><p class="text-[11px] text-slate-400">${t('overall_sub')}</p></div>
-                <span class="rounded-full bg-apple-blue/20 text-apple-blue px-3 py-1 text-xs font-bold">${overallPct}%</span>
-              </div>
-              <div class="grid grid-cols-6 gap-2 items-end h-36 pt-3">
-                ${perfBars.map(b => `<div class="flex flex-col items-center justify-end h-full gap-1"><span class="text-[10px] font-bold text-slate-200">${b.pct}%</span><div class="w-full max-w-[38px] rounded-t-xl ${b.color} transition-all duration-300" style="height:${Math.max(10, b.pct)}%"></div><span class="text-[10px] font-semibold truncate">${b.label}</span><span class="text-[9px] text-slate-400">${b.sub}</span></div>`).join('')}
-              </div>
-            </section>`,
-          planner: `
-            <section class="rounded-3xl glass-card p-5 space-y-3">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <div><h2 class="font-semibold text-sm">${t('today_planner')}</h2><p class="text-[11px] text-slate-400">${tmrTasks.length ? `${tmrTasks.length} task(s) planned for tomorrow.` : 'Reminder: Add your planner for tomorrow!'}</p></div>
-                <div class="flex flex-wrap gap-1.5">
-                  <button onclick="exportScheduleToICS()" class="rounded-full bg-apple-blue/20 hover:bg-apple-blue/30 text-apple-blue px-3 py-1 text-[11px] font-semibold">+ Apple Calendar (.ics)</button>
-                  <button onclick="copyForReminders()" class="rounded-full bg-white/10 hover:bg-white/20 px-3 py-1 text-[11px] font-semibold">Copy Reminders</button>
-                </div>
-              </div>
-              <div class="space-y-1.5">
-                ${todayTasks.length ? todayTasks.map(p => `<label class="flex items-center justify-between rounded-2xl bg-white/5 px-3.5 py-2 text-sm cursor-pointer"><span class="flex items-center gap-2.5"><input type="checkbox" ${p.done ? 'checked' : ''} onchange="togglePlannerTask('${p.id}')" /><span class="${p.done ? 'line-through opacity-55' : ''}">${p.title}</span></span><button type="button" onclick="event.preventDefault();deleteItem('planner','${p.id}')" class="text-xs text-rose-400">×</button></label>`).join('') : '<p class="text-xs text-slate-400">No tasks for today yet.</p>'}
-              </div>
-              <form onsubmit="addPlannerTask(event)" class="flex flex-col sm:flex-row gap-2 pt-1">
-                <select name="date" class="rounded-xl bg-slate-900 px-3 py-2 text-xs outline-none"><option value="${todayStr}">Today</option><option value="${tmrStr}" selected>Tomorrow</option></select>
-                <input name="title" placeholder="Add a task for tomorrow..." required class="flex-1 rounded-xl bg-white/10 px-3 py-2 text-xs outline-none" />
-                <button class="rounded-xl bg-apple-blue text-white px-4 py-2 text-xs font-semibold">Add Task</button>
-              </form>
-            </section>`,
-          motivation: `
-            <section class="rounded-3xl glass-card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div><div class="text-[11px] uppercase tracking-wider text-apple-blue font-bold">${t('daily_motivation')}</div><p class="text-sm font-medium mt-1">"${getDailyQuote()}"</p></div>
-              <button onclick="state.quoteOffset++;saveState();renderMain();" class="shrink-0 rounded-full bg-white/10 hover:bg-white/20 px-4 py-1.5 text-xs font-semibold">${t('new_quote')}</button>
-            </section>`
-        };
-
-        main.innerHTML = `
-          <div class="space-y-4 view-enter">
-            <div id="edit-layout-drawer" class="flex justify-end overflow-hidden transition-all duration-300 ease-out ${(state.editHomeLayout || window.__showEditLayoutBtn) ? 'max-h-14 opacity-100 mb-1' : 'max-h-0 opacity-0 pointer-events-none'}">
-              <button onclick="toggleEditHomeLayout()" class="rounded-full px-3.5 py-1.5 text-[11px] font-semibold transition ${state.editHomeLayout ? 'bg-apple-blue text-white shadow' : 'bg-white/10 hover:bg-white/20 text-slate-200'}">
-                ${state.editHomeLayout ? '✓ Done Reordering' : '↕ Edit Layout'}
-              </button>
-            </div>
-            ${order.map((id, idx) => `<div>${editBar(id, idx)}${sections[id] || ''}</div>`).join('')}
-          </div>`;
-      } else if (state.view === 'work') {
-        const schedule = state.weeklySchedule || [];
-        const maxH = Math.max(12, ...schedule.map(s => Number(s.hours || 0)));
-        const weeklyPay = schedule.reduce((sum, s) => sum + calcShiftCompensation(s.shift, s.hours, s.otHours, s.shift.toUpperCase(), s.date).total, 0);
-        main.innerHTML = `
-          <div class="space-y-4 view-enter">
-            <section class="rounded-3xl glass-card p-5 space-y-3">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <div><h2 class="font-semibold text-base">${state.profile.name}'s Weekly Shift & OT Graph</h2><p class="text-[11px] text-slate-400">28 Dec – 3 Jan • Total: <b>${schedule.reduce((a, b) => a + Number(b.hours || 0), 0)} hrs</b> • Est. Extra: <b>${cur} ${weeklyPay.toFixed(2)}</b></p></div>
-                <span class="text-[11px] text-apple-blue font-semibold">Tap any day to swap/edit</span>
-              </div>
-              <div class="grid grid-cols-7 gap-2 items-end h-36 pt-3">
-                ${schedule.map((s, idx) => {
-                  const pct = s.hours ? Math.max(18, Math.round((s.hours / maxH) * 100)) : 10;
-                  const isPH = isSGPublicHoliday(s.date);
-                  const barColor = isPH ? 'bg-rose-500' : (s.type === 'OFF' ? 'bg-amber-400/60' : (s.note ? 'bg-purple-500' : 'bg-apple-blue'));
-                  return `<button type="button" onclick="openShiftSwap(${idx})" class="flex flex-col items-center justify-end h-full gap-1 hover:opacity-80 transition"><span class="text-[10px] font-semibold text-slate-400">${s.hours ? s.hours + 'h' : s.shift}</span><div class="w-full max-w-[36px] rounded-t-xl ${barColor}" style="height:${pct}%"></div><span class="text-[10px] font-medium ${isPH ? 'text-rose-400 font-bold' : ''}">${s.day}</span></button>`;
-                }).join('')}
-              </div>
-              <form id="shift-swap-form" onsubmit="saveShiftSwap(event)" class="hidden mt-3 pt-3 border-t border-white/10 grid grid-cols-2 sm:grid-cols-6 gap-2 items-end">
-                <input type="hidden" name="idx" />
-                <div><label class="block text-[10px] text-slate-400 mb-1">Day</label><input name="dayLabel" readonly class="w-full rounded-xl bg-white/10 px-2.5 py-1.5 text-xs font-semibold outline-none" /></div>
-                <div><label class="block text-[10px] text-slate-400 mb-1">Shift</label><input name="shift" required class="w-full rounded-xl bg-white/10 px-2.5 py-1.5 text-xs outline-none" /></div>
-                <div><label class="block text-[10px] text-slate-400 mb-1">Type</label><select name="type" class="w-full rounded-xl bg-slate-900 px-2.5 py-1.5 text-xs outline-none"><option value="WORK">WORK</option><option value="OFF">OFF</option></select></div>
-                <div><label class="block text-[10px] text-slate-400 mb-1">Hrs / OT</label><div class="flex gap-1"><input name="hours" type="number" step="0.5" min="0" class="w-1/2 rounded-xl bg-white/10 px-2 py-1.5 text-xs outline-none" /><input name="otHours" type="number" step="0.5" min="0" class="w-1/2 rounded-xl bg-white/10 px-2 py-1.5 text-xs outline-none" /></div></div>
-                <div><label class="block text-[10px] text-slate-400 mb-1">Swap Note</label><input name="note" placeholder="Swapped w/..." class="w-full rounded-xl bg-white/10 px-2.5 py-1.5 text-xs outline-none" /></div>
-                <div class="flex gap-1"><button type="submit" class="flex-1 rounded-xl bg-apple-blue text-white px-3 py-1.5 text-xs font-semibold">Save</button><button type="button" onclick="document.getElementById('shift-swap-form').classList.add('hidden')" class="rounded-xl bg-white/10 px-2.5 py-1.5 text-xs">×</button></div>
-              </form>
-            </section>
-            <section class="rounded-3xl glass-card p-5 space-y-3">
-              <h2 class="font-semibold text-base">OT Pay Rate & SG Allowance Rules</h2>
-              <form onsubmit="saveOTSettings(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div><label class="block text-[11px] text-slate-400 mb-1">Rate Type</label><select name="otRateType" class="w-full rounded-xl bg-slate-900 px-3 py-2 text-xs outline-none"><option value="hourly" ${state.profile.otRateType==='hourly'?'selected':''}>Hourly (${cur}/hr)</option><option value="daily" ${state.profile.otRateType==='daily'?'selected':''}>Daily (${cur}/day)</option></select></div>
-                <div><label class="block text-[11px] text-slate-400 mb-1">Base Rate (${cur})</label><input name="otRate" type="number" step="0.1" value="${state.profile.otRate}" class="w-full rounded-xl bg-white/10 px-3 py-2 text-xs outline-none" /></div>
-                <div><label class="block text-[11px] text-slate-400 mb-1">OT Multiplier</label><input name="otMultiplier" type="number" step="0.1" value="${state.profile.otMultiplier}" class="w-full rounded-xl bg-white/10 px-3 py-2 text-xs outline-none" /></div>
-                <button class="sm:col-span-3 rounded-xl bg-apple-blue text-white py-2 text-xs font-semibold">Save Pay Rate</button>
-              </form>
-            </section>
-            <section class="rounded-3xl glass-card p-5 space-y-3">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <h2 class="font-semibold text-base">JB–SG Commute Tracker</h2>
-                  <p class="text-[11px] text-slate-400">2-tap travel logger • Avg: <b>${getAvgCommuteMins()} mins</b></p>
-                </div>
-                <select onchange="state.activeCommuteCheckpoint=this.value;saveState();" class="rounded-xl bg-slate-900 px-3 py-1.5 text-xs outline-none">
-                  <option value="Woodlands" ${state.activeCommuteCheckpoint==='Woodlands'?'selected':''}>Woodlands</option>
-                  <option value="Tuas" ${state.activeCommuteCheckpoint==='Tuas'?'selected':''}>Tuas</option>
-                </select>
-              </div>
-              <div class="flex flex-wrap gap-2">
-                ${!state.activeCommuteStart
-                  ? `<button onclick="startCommute()" class="rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 px-4 py-2 text-xs font-semibold">▶ Depart Home Now</button>`
-                  : `<button onclick="arriveCommute()" class="rounded-xl bg-apple-blue text-white px-4 py-2 text-xs font-semibold">■ Arrived at Work (Started ${new Date(state.activeCommuteStart).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})})</button><button onclick="state.activeCommuteStart=null;saveState();renderMain();" class="rounded-xl bg-white/10 px-3 py-2 text-xs">Cancel</button>`}
-              </div>
-              <div class="space-y-1.5 max-h-40 overflow-y-auto">
-                ${(state.commuteLogs || []).slice(0, 5).map(l => `<div class="rounded-xl bg-white/5 px-3 py-2 flex items-center justify-between text-xs"><span>${l.date} • ${l.checkpoint}</span><span class="font-bold text-apple-blue">${l.durationMins} mins</span></div>`).join('') || '<p class="text-xs text-slate-400">No commute logs yet.</p>'}
-              </div>
-            </section>
-          </div>`;
-      } else if (state.view === 'finance') {
-        const pendingTotal = state.commitments.filter(c => c.status === 'pending').reduce((a, b) => a + Number(b.dueAmount || 0), 0);
-        const paidTotal = state.commitments.filter(c => c.status === 'paid').reduce((a, b) => a + Number(b.paidAmount || b.dueAmount || 0), 0);
-        const skippedCount = state.commitments.filter(c => c.status === 'skipped').length;
-        const totalDue = pendingTotal + paidTotal || 1;
-        const paidPct = Math.round((paidTotal / totalDue) * 100);
-        const pendingPct = Math.round((pendingTotal / totalDue) * 100);
-        const fx = Number(state.profile.sgdToMyr || 3.45);
-        const weeklyShiftExtraSGD = (state.weeklySchedule || []).reduce((sum, s) => sum + calcShiftCompensation(s.shift, s.hours, s.otHours, s.shift.toUpperCase(), s.date).total, 0);
-        const weeklyBaseHours = (state.weeklySchedule || []).reduce((sum, s) => sum + Number(s.hours || 0), 0);
-        const hourlyBase = state.profile.otRateType === 'daily' ? Number(state.profile.otRate || 12) / 8 : Number(state.profile.otRate || 12);
-        const estMonthlySGD = (weeklyBaseHours * hourlyBase + weeklyShiftExtraSGD) * 4;
-        const estMonthlyMYR = estMonthlySGD * fx;
-        const totalCommitmentsMYR = pendingTotal + paidTotal;
-        const leftoverMYR = estMonthlyMYR - totalCommitmentsMYR;
-        main.innerHTML = `
-          <div class="space-y-4 view-enter">
-            <section class="grid grid-cols-3 gap-3">
-              <div class="rounded-3xl glass-card p-4"><div class="text-[11px] text-slate-400">${t('pending')}</div><div class="text-lg font-bold text-amber-400">${cur} ${pendingTotal.toFixed(0)}</div></div>
-              <div class="rounded-3xl glass-card p-4"><div class="text-[11px] text-slate-400">${t('completed')}</div><div class="text-lg font-bold text-emerald-400">${cur} ${paidTotal.toFixed(0)}</div></div>
-              <div class="rounded-3xl glass-card p-4"><div class="text-[11px] text-slate-400">${t('skipped')}</div><div class="text-lg font-bold text-slate-300">${skippedCount}</div></div>
-            </section>
-            <section class="rounded-3xl glass-card p-5 space-y-3">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <h2 class="font-semibold text-sm">SG ↔ MYR Payslip Estimator</h2>
-                  <p class="text-[11px] text-slate-400">Est. 4-week Base + OT + Allowances vs. House Commitments</p>
-                </div>
-                <div class="flex items-center gap-1.5 text-xs">
-                  <span class="text-slate-400">1 SGD =</span>
-                  <input type="number" step="0.01" value="${fx}" onchange="state.profile.sgdToMyr=Number(this.value)||3.45;saveState();renderMain();" class="w-16 rounded-lg bg-white/10 px-2 py-1 text-xs font-bold outline-none" />
-                  <span class="text-slate-400">MYR</span>
-                </div>
-              </div>
-              <div class="grid grid-cols-3 gap-2 text-center">
-                <div class="rounded-2xl bg-white/5 p-3"><div class="text-[10px] text-slate-400">Est. Monthly (SGD)</div><div class="text-sm font-bold text-apple-blue">SGD ${estMonthlySGD.toFixed(0)}</div></div>
-                <div class="rounded-2xl bg-white/5 p-3"><div class="text-[10px] text-slate-400">Converted (MYR)</div><div class="text-sm font-bold text-emerald-400">MYR ${estMonthlyMYR.toFixed(0)}</div></div>
-                <div class="rounded-2xl bg-white/5 p-3"><div class="text-[10px] text-slate-400">Est. Leftover</div><div class="text-sm font-bold ${leftoverMYR >= 0 ? 'text-white' : 'text-rose-400'}">MYR ${leftoverMYR.toFixed(0)}</div></div>
-              </div>
-            </section>
-            <section class="rounded-3xl glass-card p-5 space-y-3">
-              <div class="flex items-center justify-between"><h2 class="font-semibold text-sm">Monthly Commitments Progress</h2><span class="text-xs font-bold text-emerald-400">${paidPct}%</span></div>
-              <div class="w-full h-4 rounded-full bg-white/10 overflow-hidden flex"><div class="bg-emerald-500 h-full transition-all duration-300" style="width:${paidPct}%"></div><div class="bg-amber-400 h-full transition-all duration-300" style="width:${pendingPct}%"></div></div>
-            </section>
-            <section class="rounded-3xl glass-card p-5 space-y-3">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <h2 class="font-semibold text-base">${t('house_commitments')}</h2>
-                <div class="flex flex-wrap gap-2">
-                  <button onclick="exportCommitmentsCSV()" class="rounded-full bg-emerald-500/20 text-emerald-300 px-3 py-1 text-[11px] font-semibold">Excel (.csv)</button>
-                  <button onclick="copyCommitmentsWhatsApp()" class="rounded-full bg-apple-blue/20 text-apple-blue px-3 py-1 text-[11px] font-semibold">WhatsApp List</button>
-                  <button onclick="startNewMonthCommitments()" class="rounded-full bg-amber-500/20 text-amber-300 px-3 py-1 text-[11px] font-semibold">Start New Month</button>
-                </div>
-              </div>
-              <div class="space-y-2">
-                ${state.commitments.map(c => `<div class="rounded-2xl bg-white/5 p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2"><div><div class="text-sm font-semibold">${c.name} <span class="text-[10px] px-2 py-0.5 rounded-full ml-1 ${c.status==='paid'?'bg-emerald-500/20 text-emerald-300':c.status==='skipped'?'bg-slate-500/30 text-slate-300':'bg-amber-500/20 text-amber-300'}">${c.status.toUpperCase()}</span></div><div class="text-[11px] text-slate-400">Due: ${cur} ${c.dueAmount} (${c.dueDate}) ${c.paidDate ? '• Paid: ' + c.paidDate : ''}</div></div><div class="flex gap-1.5"><button onclick="markCommitment('${c.id}','paid')" class="rounded-lg bg-emerald-500/20 text-emerald-300 px-2.5 py-1 text-[11px] font-semibold">Paid</button><button onclick="markCommitment('${c.id}','skipped')" class="rounded-lg bg-white/10 px-2.5 py-1 text-[11px]">Skip</button><button onclick="markCommitment('${c.id}','pending')" class="rounded-lg bg-white/10 px-2.5 py-1 text-[11px]">Reset</button></div></div>`).join('')}
-              </div>
-              <form onsubmit="addCommitment(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-2 pt-2">
-                <input name="name" placeholder="Bill name" required class="rounded-xl bg-white/10 px-3 py-2 text-xs outline-none" />
-                <input name="dueAmount" type="number" step="0.01" placeholder="Amount (${cur})" required class="rounded-xl bg-white/10 px-3 py-2 text-xs outline-none" />
-                <input name="dueDate" type="date" required class="rounded-xl bg-white/10 px-3 py-2 text-xs outline-none" />
-                <button class="rounded-xl bg-apple-blue text-white py-2 text-xs font-semibold">+ Add Bill</button>
-              </form>
-            </section>
-          </div>`;
-      } else if (state.view === 'assistant') {
-        const weeklyHours = (state.weeklySchedule || []).reduce((a, b) => a + Number(b.hours || 0), 0);
-        const weeklyExtra = (state.weeklySchedule || []).reduce((sum, s) => sum + calcShiftCompensation(s.shift, s.hours, s.otHours, s.shift.toUpperCase(), s.date).total, 0);
-        const pendingBills = state.commitments.filter(c => c.status === 'pending').length;
-        const pt = state.performanceTargets || { gymDone: 6, gymTotal: 8, yogaDone: 3, yogaTotal: 5, studyDone: 2, studyTotal: 4 };
-        main.innerHTML = `
-          <div class="space-y-4 view-enter">
-            <section class="rounded-3xl glass-card p-5 space-y-2"><div class="text-xs font-bold uppercase tracking-wide text-apple-blue">${t('daily_motivation')}</div><p class="text-base font-medium">"${getDailyQuote()}"</p><button onclick="state.quoteOffset++;saveState();renderMain();" class="rounded-full bg-white/10 px-3.5 py-1.5 text-xs font-semibold">${t('new_quote')}</button></section>
-            <section class="rounded-3xl glass-card p-5 space-y-3">
-              <div class="flex items-center justify-between"><h2 class="font-semibold text-base">Weekly Review Summary</h2><span class="rounded-full bg-emerald-500/20 text-emerald-300 px-2.5 py-0.5 text-[10px] font-bold">Auto</span></div>
-              <ul class="space-y-1.5 text-xs text-slate-200 list-disc pl-4">
-                <li>Total shift hours logged: <b>${weeklyHours} hrs</b> (Est. extra pay: <b>${cur} ${weeklyExtra.toFixed(2)}</b>)</li>
-                <li>House commitments remaining: <b>${pendingBills} pending bill(s)</b></li>
-                <li>Wellness score: Gym <b>${pt.gymDone}/${pt.gymTotal}</b> • Yoga <b>${pt.yogaDone}/${pt.yogaTotal}</b> • Studies <b>${pt.studyDone}/${pt.studyTotal}</b></li>
-                <li>Avg JB–SG commute: <b>${getAvgCommuteMins()} mins</b></li>
-                <li>Tip: ${pendingBills > 0 ? 'Clear pending bills early to keep your month stress-free.' : 'All bills cleared! Keep up your momentum.'}</li>
-              </ul>
-            </section>
-            <section class="rounded-3xl glass-card p-5 space-y-3"><h2 class="font-semibold text-base">Treat Yourself Reward</h2><p class="text-xs text-slate-400">${reward.eligible ? '🎉 You hit your milestone! Time to treat yourself.' : `Next reward check-in in ${reward.daysLeft} day(s).`}</p><div class="flex flex-wrap gap-2"><select onchange="state.rewardFreqDays=Number(this.value);saveState();renderMain();" class="rounded-xl bg-slate-900 px-3 py-1.5 text-xs outline-none"><option value="7" ${state.rewardFreqDays===7?'selected':''}>Every 1 Week</option><option value="14" ${state.rewardFreqDays===14?'selected':''}>Every 2 Weeks</option></select><button onclick="state.lastRewardClaimed=new Date().toISOString();saveState();renderMain();showToast('Reward claimed!');" class="rounded-xl bg-apple-blue text-white px-4 py-1.5 text-xs font-semibold">Claim Reward</button></div></section>
-          </div>`;
-      } else if (state.view === 'wellness') {
-        const pt = state.performanceTargets || { gymDone: 6, gymTotal: 8, yogaDone: 3, yogaTotal: 5, studyDone: 2, studyTotal: 4 };
-        main.innerHTML = `
-          <div class="space-y-4 view-enter">
-            <section class="rounded-3xl glass-card p-5 space-y-3">
-              <h2 class="font-semibold text-base">Gym, Yoga & Studies Progress</h2>
-              <form onsubmit="savePerformanceTargets(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div class="rounded-2xl bg-white/5 p-3 space-y-2"><div class="text-xs font-bold text-emerald-400">Gym</div><div class="flex items-center gap-2 text-xs"><input name="gymDone" type="number" min="0" value="${pt.gymDone}" class="w-1/2 rounded-xl bg-white/10 px-2.5 py-1.5 outline-none" /><span class="text-slate-400">/</span><input name="gymTotal" type="number" min="1" value="${pt.gymTotal}" class="w-1/2 rounded-xl bg-white/10 px-2.5 py-1.5 outline-none" /></div></div>
-                <div class="rounded-2xl bg-white/5 p-3 space-y-2"><div class="text-xs font-bold text-purple-400">Yoga</div><div class="flex items-center gap-2 text-xs"><input name="yogaDone" type="number" min="0" value="${pt.yogaDone}" class="w-1/2 rounded-xl bg-white/10 px-2.5 py-1.5 outline-none" /><span class="text-slate-400">/</span><input name="yogaTotal" type="number" min="1" value="${pt.yogaTotal}" class="w-1/2 rounded-xl bg-white/10 px-2.5 py-1.5 outline-none" /></div></div>
-                <div class="rounded-2xl bg-white/5 p-3 space-y-2"><div class="text-xs font-bold text-amber-400">Studies</div><div class="flex items-center gap-2 text-xs"><input name="studyDone" type="number" min="0" value="${pt.studyDone}" class="w-1/2 rounded-xl bg-white/10 px-2.5 py-1.5 outline-none" /><span class="text-slate-400">/</span><input name="studyTotal" type="number" min="1" value="${pt.studyTotal}" class="w-1/2 rounded-xl bg-white/10 px-2.5 py-1.5 outline-none" /></div></div>
-                <button class="sm:col-span-3 rounded-xl bg-apple-blue text-white py-2 text-xs font-semibold">Save Progress</button>
-              </form>
-            </section>
-            <section class="rounded-3xl glass-card p-5 space-y-3"><h2 class="font-semibold text-base">Daily Habits</h2><div class="space-y-2">${state.habits.map(h => `<label class="flex items-center justify-between rounded-2xl bg-white/5 px-3.5 py-2.5 text-sm cursor-pointer"><span class="flex items-center gap-2.5"><input type="checkbox" ${h.doneToday ? 'checked' : ''} onchange="toggleHabit('${h.id}')" /><span class="${h.doneToday ? 'line-through opacity-60' : ''}">${h.name}</span></span></label>`).join('')}</div></section>
-          </div>`;
-      } else if (state.view === 'settings') {
-        main.innerHTML = `
-          <div class="space-y-4 view-enter">
-            <section class="rounded-3xl glass-card p-5 space-y-4">
-              <h2 class="font-semibold text-base">${t('settings_title')}</h2>
-              <form onsubmit="saveSettings(event)" class="space-y-3">
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div><label class="block text-[11px] text-slate-400 mb-1">Display Name</label><input name="name" value="${state.profile.name}" class="w-full rounded-xl bg-white/10 px-3 py-2 text-xs outline-none" /></div>
-                  <div><label class="block text-[11px] text-slate-400 mb-1">Language (English / Melayu / தமிழ்)</label>
-                    <select name="lang" onchange="changeLanguage(this.value)" class="w-full rounded-xl bg-slate-900 px-3 py-2 text-xs outline-none">
-                      <option value="en" ${state.profile.lang==='en'?'selected':''}>English</option>
-                      <option value="ms" ${state.profile.lang==='ms'?'selected':''}>Bahasa Melayu</option>
-                      <option value="ta" ${state.profile.lang==='ta'?'selected':''}>தமிழ் (Tamil)</option>
-                    </select>
-                  </div>
-                </div>
-                <div>
-                  <label class="block text-[11px] text-slate-400 mb-1">Country Currency (Default Display)</label>
-                  <select name="currency" class="w-full rounded-xl bg-slate-900 px-3 py-2 text-xs outline-none">
-                    ${CURRENCIES.map(c => `<option value="${c.code}" ${state.profile.currency===c.code?'selected':''}>${c.label}</option>`).join('')}
-                  </select>
-                </div>
-                <div>
-                  <label class="block text-[11px] text-slate-400 mb-1">Theme & Batik Design</label>
-                  <select name="theme" onchange="applyTheme(this.value)" class="w-full rounded-xl bg-slate-900 px-3 py-2 text-xs outline-none">
-                    <option value="aurora" ${state.profile.theme==='aurora'?'selected':''}>Aurora Spatial (iOS 27 Default)</option>
-                    <option value="batik-indigo" ${state.profile.theme==='batik-indigo'?'selected':''}>Royal Indigo Batik</option>
-                    <option value="batik-gold" ${state.profile.theme==='batik-gold'?'selected':''}>Terengganu Gold Batik</option>
-                    <option value="batik-teal" ${state.profile.theme==='batik-teal'?'selected':''}>Nyonya Peranakan Teal Batik</option>
-                    <option value="midnight" ${state.profile.theme==='midnight'?'selected':''}>Midnight Pure</option>
-                  </select>
-                </div>
-                <div>
-                  <label class="block text-[11px] text-slate-400 mb-1">Font Style</label>
-                  <select name="fontStyle" onchange="applyFontStyle(this.value)" class="w-full rounded-xl bg-slate-900 px-3 py-2 text-xs outline-none">
-                    <option value="inter" ${state.profile.fontStyle==='inter'?'selected':''}>Inter (Apple SF Clean)</option>
-                    <option value="jakarta" ${state.profile.fontStyle==='jakarta'?'selected':''}>Plus Jakarta Sans</option>
-                    <option value="outfit" ${state.profile.fontStyle==='outfit'?'selected':''}>Outfit</option>
-                    <option value="dmsans" ${state.profile.fontStyle==='dmsans'?'selected':''}>DM Sans</option>
-                    <option value="poppins" ${state.profile.fontStyle==='poppins'?'selected':''}>Poppins</option>
-                    <option value="space" ${state.profile.fontStyle==='space'?'selected':''}>Space Grotesk</option>
-                    <option value="playfair" ${state.profile.fontStyle==='playfair'?'selected':''}>Playfair Display</option>
-                    <option value="lora" ${state.profile.fontStyle==='lora'?'selected':''}>Lora</option>
-                    <option value="mono" ${state.profile.fontStyle==='mono'?'selected':''}>JetBrains Mono</option>
-                    <option value="firacode" ${state.profile.fontStyle==='firacode'?'selected':''}>Fira Code</option>
-                  </select>
-                </div>
-                <div>
-                  <div class="flex items-center justify-between mb-1"><label class="text-[11px] text-slate-400">Liquid Glass Opacity</label><span id="glass-opacity-label" class="text-[11px] font-bold text-apple-blue">${Math.round((state.profile.glassOpacity || 0.45) * 100)}%</span></div>
-                  <input name="glassOpacity" type="range" min="0.04" max="0.80" step="0.02" value="${state.profile.glassOpacity}" oninput="applyGlassOpacity(this.value)" class="w-full accent-apple-blue cursor-pointer" />
-                </div>
-                <button class="w-full rounded-xl bg-apple-blue text-white py-2.5 text-xs font-semibold">${t('save_settings')}</button>
-              </form>
-            </section>
-            <section class="rounded-3xl glass-card p-5 space-y-3">
-              <h2 class="font-semibold text-base">Backup & Restore (iCloud Drive / Files)</h2>
-              <p class="text-[11px] text-slate-400">Save a safe .json copy of all your shifts, bills, commute logs, and settings anytime.</p>
-              <div class="flex flex-wrap gap-2">
-                <button type="button" onclick="downloadBackupJSON()" class="rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-400/25 px-4 py-2 text-xs font-semibold">↓ Download Backup (.json)</button>
-                <label class="rounded-xl bg-white/10 hover:bg-white/20 px-4 py-2 text-xs font-semibold cursor-pointer">
-                  ↑ Restore from File
-                  <input type="file" accept=".json,application/json" onchange="restoreBackupJSON(event)" class="hidden" />
-                </label>
-              </div>
-            </section>
-            <section class="rounded-3xl glass-card p-5 space-y-3">
-              <h2 class="font-semibold text-base">Backup & Restore (Cloud Drive / Files)</h2>
-              <p class="text-[11px] text-slate-400">Save a safe .json copy of all your shifts, bills, commute logs, and settings anytime to OneDrive, Google Drive, or iCloud Drive.</p>
-              <div class="flex flex-wrap gap-2">
-                <button type="button" onclick="downloadBackupJSON()" class="rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-400/25 px-4 py-2 text-xs font-semibold">↓ Download Backup (.json)</button>
-                <label class="rounded-xl bg-white/10 hover:bg-white/20 px-4 py-2 text-xs font-semibold cursor-pointer">
-                  ↑ Restore from File
-                  <input type="file" accept=".json,application/json" onchange="restoreBackupJSON(event)" class="hidden" />
-                </label>
-              </div>
-              <div class="pt-2 border-t border-white/10 space-y-2">
-                <div class="text-[11px] text-slate-400 font-medium">Quick Save / Open Cloud Drive:</div>
-                <div class="grid grid-cols-3 gap-2">
-                  <button type="button" onclick="backupToCloud('OneDrive', 'https://onedrive.live.com/')" class="rounded-xl bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-400/25 py-2 px-2 text-[11px] font-semibold transition">OneDrive</button>
-                  <button type="button" onclick="backupToCloud('Google Drive', 'https://drive.google.com/')" class="rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-400/25 py-2 px-2 text-[11px] font-semibold transition">Google Drive</button>
-                  <button type="button" onclick="backupToCloud('iCloud Drive', 'https://www.icloud.com/iclouddrive/')" class="rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-300 border border-indigo-400/25 py-2 px-2 text-[11px] font-semibold transition">iCloud Drive</button>
-                </div>
-              </div>
-            </section>
-
-          </div>`;
-      }
-      refreshIcons();
-    }
-
-    function changeLanguage(lang) {
-      state.profile.lang = lang;
-      saveState();
-      renderNav();
-      updateClock();
-      renderMain();
-      showToast('Language updated!');
-    }
-
-    function toggleEditHomeLayout() {
-      state.editHomeLayout = !state.editHomeLayout;
-      if (!state.editHomeLayout) window.__showEditLayoutBtn = false;
-      saveState();
-      renderMain();
-    }
-
-    window.__showEditLayoutBtn = false;
-    let __pullStartY = 0;
-    window.addEventListener('scroll', () => {
-      const header = document.getElementById('app-header');
-      const mobileNav = document.getElementById('mobile-nav');
-      const y = window.pageYOffset || document.documentElement.scrollTop || window.scrollY || 0;
-      if (y > 24) {
-        if (header) header.classList.add('header-compact');
-        if (mobileNav) mobileNav.classList.add('pill-compact');
-      } else {
-        if (header) header.classList.remove('header-compact');
-        if (mobileNav) mobileNav.classList.remove('pill-compact');
-      }
-    }, { passive: true });
-    document.addEventListener('touchstart', (e) => {
-      const y = window.pageYOffset || document.documentElement.scrollTop || window.scrollY || 0;
-      __pullStartY = y <= 8 ? e.touches[0].clientY : 0;
-    }, { passive: true });
-    document.addEventListener('touchmove', (e) => {
-      if (!__pullStartY || state.view !== 'dashboard') return;
-      const dy = e.touches[0].clientY - __pullStartY;
-      if (dy > 55 && !window.__showEditLayoutBtn) {
-        window.__showEditLayoutBtn = true;
-        const drawer = document.getElementById('edit-layout-drawer');
-        if (drawer) drawer.className = 'flex justify-end overflow-hidden transition-all duration-300 ease-out max-h-14 opacity-100 mb-1';
-      } else if (dy < -25 && !state.editHomeLayout && window.__showEditLayoutBtn) {
-        window.__showEditLayoutBtn = false;
-        const drawer = document.getElementById('edit-layout-drawer');
-        if (drawer) drawer.className = 'flex justify-end overflow-hidden transition-all duration-300 ease-out max-h-0 opacity-0 pointer-events-none';
-      }
-    }, { passive: true });
-
-    function moveHomeCard(idx, dir) {
-      const order = (state.homeOrder && state.homeOrder.length === 4) ? [...state.homeOrder] : ['shifts', 'performance', 'planner', 'motivation'];
-      const target = idx + dir;
-      if (target < 0 || target >= order.length) return;
-      [order[idx], order[target]] = [order[target], order[idx]];
-      state.homeOrder = order;
-      saveState();
-      renderMain();
-    }
-    function openShiftSwap(idx) {
-      const s = state.weeklySchedule[idx], form = document.getElementById('shift-swap-form');
-      if (!s || !form) return;
-      form.idx.value = idx; form.dayLabel.value = `${s.day} (${s.date.slice(5)})`;
-      form.shift.value = s.shift; form.type.value = s.type; form.hours.value = s.hours; form.otHours.value = s.otHours || 0; form.note.value = s.note || '';
-      form.classList.remove('hidden');
-    }
-    function saveShiftSwap(e) {
-      e.preventDefault(); const f = new FormData(e.target); const s = state.weeklySchedule[Number(f.get('idx'))];
-      if (!s) return;
-      s.shift = String(f.get('shift')).trim(); s.type = String(f.get('type')); s.hours = Number(f.get('hours') || 0); s.otHours = Number(f.get('otHours') || 0); s.note = String(f.get('note') || '').trim();
-      saveState(); renderMain(); showToast(`Updated ${s.day} shift`);
-    }
-    function addPlannerTask(e) { e.preventDefault(); const f = new FormData(e.target); state.planner.push({ id: crypto.randomUUID(), date: f.get('date'), title: String(f.get('title')).trim(), done: false }); saveState(); renderMain(); }
-    function togglePlannerTask(id) { const p = state.planner.find(x => x.id === id); if (p) p.done = !p.done; saveState(); renderMain(); }
-    function deleteItem(key, id) { state[key] = (state[key] || []).filter(x => x.id !== id); saveState(); renderMain(); }
-    function toggleHabit(id) { const h = state.habits.find(x => x.id === id); if (h) h.doneToday = !h.doneToday; saveState(); renderMain(); }
-    function savePerformanceTargets(e) { e.preventDefault(); const f = new FormData(e.target); state.performanceTargets = { gymDone: Number(f.get('gymDone')||0), gymTotal: Math.max(1, Number(f.get('gymTotal')||1)), yogaDone: Number(f.get('yogaDone')||0), yogaTotal: Math.max(1, Number(f.get('yogaTotal')||1)), studyDone: Number(f.get('studyDone')||0), studyTotal: Math.max(1, Number(f.get('studyTotal')||1)) }; saveState(); renderMain(); showToast('Updated!'); }
-    function saveOTSettings(e) { e.preventDefault(); const f = new FormData(e.target); state.profile.otRateType = f.get('otRateType'); state.profile.otRate = Number(f.get('otRate')||12); state.profile.otMultiplier = Number(f.get('otMultiplier')||1.5); saveState(); showToast('Saved!'); }
-    function saveSettings(e) {
-      e.preventDefault();
-      const f = new FormData(e.target);
-      state.profile.name = String(f.get('name') || 'Balu').trim();
-      state.profile.lang = String(f.get('lang') || 'en');
-      state.profile.currency = String(f.get('currency') || 'SGD');
-      state.profile.theme = String(f.get('theme') || 'aurora');
-      state.profile.fontStyle = String(f.get('fontStyle') || 'inter');
-      state.profile.glassOpacity = Number(f.get('glassOpacity') || 0.45);
-      applyTheme(state.profile.theme);
-      applyFontStyle(state.profile.fontStyle);
-      applyGlassOpacity(state.profile.glassOpacity);
-      saveState(); renderNav(); updateClock(); renderMain();
-      showToast('Settings saved!');
-    }
-    function startCommute() { state.activeCommuteStart = Date.now(); saveState(); renderMain(); showToast('Commute started!'); }
-    function arriveCommute() {
-      if (!state.activeCommuteStart) return;
-      const mins = Math.max(1, Math.round((Date.now() - state.activeCommuteStart) / 60000));
-      state.commuteLogs = state.commuteLogs || [];
-      state.commuteLogs.unshift({ date: new Date().toISOString().slice(0, 10), checkpoint: state.activeCommuteCheckpoint || 'Woodlands', durationMins: mins });
-      state.activeCommuteStart = null;
-      saveState(); renderMain(); showToast(`Logged ${mins} mins commute!`);
-    }
-    function getAvgCommuteMins() {
-      const logs = state.commuteLogs || [];
-      if (!logs.length) return 0;
-      return Math.round(logs.reduce((a, b) => a + Number(b.durationMins || 0), 0) / logs.length);
-    }
-    function exportScheduleToICS() {
-      const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Life Hub//EN'];
-      (state.weeklySchedule || []).forEach(s => {
-        const dt = s.date.replace(/-/g, '');
-        lines.push('BEGIN:VEVENT', `DTSTART;VALUE=DATE:${dt}`, `SUMMARY:${s.shift} (${s.type})`, `DESCRIPTION:${s.note || 'Life Hub Shift'}`, 'END:VEVENT');
-      });
-      lines.push('END:VCALENDAR');
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([lines.join('\r\n')], { type: 'text/calendar' }));
-      a.download = 'life-hub-shifts.ics';
-      a.click();
-      showToast('Calendar (.ics) downloaded!');
-    }
-    function copyForReminders() {
-      const lines = (state.planner || []).map(p => `- [${p.done ? 'x' : ' '}] ${p.date}: ${p.title}`);
-      const ta = document.createElement('textarea'); ta.value = lines.join('\n') || 'No tasks yet.';
-      document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
-      showToast('Copied for Reminders!');
-    }
-    function downloadBackupJSON() {
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }));
-      a.download = `life-hub-backup-${new Date().toISOString().slice(0,10)}.json`;
-      a.click();
-      showToast('Backup downloaded!');
-    }
-    async function backupToCloud(provider, url) {
-      const fileName = `life-hub-backup-${new Date().toISOString().slice(0, 10)}.json`;
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-      try {
-        const file = new File([blob], fileName, { type: 'application/json' });
-        if (navigator.canShare && navigator.canShare({ files: [file] })) {
-          await navigator.share({
-            files: [file],
-            title: `Life Hub Backup (${provider})`,
-            text: `Save this backup to ${provider}`
-          });
-          showToast(`Shared backup for ${provider}!`);
-          return;
-        }
-      } catch (err) {
-        if (err && err.name === 'AbortError') return;
-      }
-      downloadBackupJSON();
-      window.open(url, '_blank', 'noopener,noreferrer');
-      showToast(`Backup saved — upload to ${provider}`);
-    }
-    function restoreBackupJSON(e) {
-      const file = e.target.files?.[0]; if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const parsed = JSON.parse(String(reader.result));
-          state = { ...structuredClone(DEFAULT_STATE), ...parsed, profile: { ...DEFAULT_STATE.profile, ...(parsed.profile || {}) } };
-          saveState(); applyTheme(state.profile.theme); applyFontStyle(state.profile.fontStyle); applyGlassOpacity(state.profile.glassOpacity);
-          renderNav(); updateClock(); renderMain(); showToast('Backup restored!');
-        } catch { showToast('Invalid backup file'); }
-      };
-      reader.readAsText(file);
-    }
-    function addCommitment(e) { e.preventDefault(); const f = new FormData(e.target); state.commitments.push({ id: crypto.randomUUID(), name: f.get('name'), dueAmount: Number(f.get('dueAmount')), paidAmount: 0, currency: state.profile.currency, dueDate: f.get('dueDate'), paidDate: '', status: 'pending' }); saveState(); renderMain(); }
-    function markCommitment(id, status) { const c = state.commitments.find(x => x.id === id); if (!c) return; c.status = status; c.paidAmount = status==='paid'?c.dueAmount:0; c.paidDate = status==='paid'?new Date().toISOString().slice(0,10):''; saveState(); renderMain(); }
-    function exportCommitmentsCSV() { const rows = [['Name','Due','Paid','Currency','Due Date','Paid Date','Status']]; state.commitments.forEach(c => rows.push([c.name,c.dueAmount,c.paidAmount,state.profile.currency,c.dueDate,c.paidDate,c.status])); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([rows.map(r=>r.join(',')).join('\n')], {type:'text/csv'})); a.download = 'house-commitments.csv'; a.click(); }
-    function copyCommitmentsWhatsApp() { const lines = ['*House Commitments List*']; state.commitments.forEach((c,i) => lines.push(`${i+1}. ${c.status==='paid'?'✅':c.status==='skipped'?'⏭️':'⏳'} ${c.name} — ${state.profile.currency} ${c.dueAmount}`)); const ta = document.createElement('textarea'); ta.value = lines.join('\n'); document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); showToast('Copied!'); }
-    function startNewMonthCommitments() {
-      const paidTotal = state.commitments.filter(c => c.status === 'paid').reduce((a, b) => a + Number(b.paidAmount || b.dueAmount || 0), 0);
-      state.commitmentHistory = state.commitmentHistory || [];
-      state.commitmentHistory.unshift({ archivedAt: new Date().toISOString().slice(0, 10), paidTotal });
-      state.commitments = state.commitments.map(c => ({ ...c, paidAmount: 0, paidDate: '', status: 'pending' }));
-      saveState();
-      renderMain();
-      showToast('Started new month!');
-    }
-
-    let authMode = 'signup';
-    function getStoredUser() {
-      try {
-        return JSON.parse(localStorage.getItem('life_hub_account') || 'null');
-      } catch {
-        return null;
-      }
-    }
-    async function hashPassword(pw) {
-      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(pw || '')));
-      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
-    }
-
-    function setAuthMode(mode) {
-      authMode = mode;
-      const isSignup = mode === 'signup';
-      document.getElementById('auth-name-wrap').classList.toggle('hidden', !isSignup);
-      document.getElementById('auth-title').textContent = isSignup ? 'Welcome to Life Hub' : 'Sign In to Life Hub';
-      document.getElementById('auth-subtitle').textContent = isSignup ? 'Create your private account to protect your personal data' : 'Sign in to unlock your personal dashboard';
-      document.getElementById('auth-submit-btn').textContent = isSignup ? 'Create Private Account' : 'Sign In';
-      document.getElementById('tab-signup').className = isSignup ? 'rounded-xl py-2 text-xs font-semibold bg-apple-blue text-white transition' : 'rounded-xl py-2 text-xs font-semibold text-slate-300 hover:text-white transition';
-      document.getElementById('tab-login').className = !isSignup ? 'rounded-xl py-2 text-xs font-semibold bg-apple-blue text-white transition' : 'rounded-xl py-2 text-xs font-semibold text-slate-300 hover:text-white transition';
-      document.getElementById('auth-error').classList.add('hidden');
-      refreshIcons();
-    }
-
-    async function handlePasskeyLogin() {
-      const errEl = document.getElementById('auth-error');
-      errEl.classList.add('hidden');
-      try {
-        if (!window.PublicKeyCredential || !navigator.credentials) {
-          throw new Error('Passkeys are not supported in this browser. Please sign in with your email and password.');
-        }
-        const challenge = new Uint8Array(32);
+        const challenge = new Uint8Array(16);
         crypto.getRandomValues(challenge);
         await navigator.credentials.create({
           publicKey: {
             challenge,
             rp: { name: 'Life Hub' },
-            user: {
-              id: new Uint8Array([1, 2, 3, 4]),
-              name: state.profile.name || 'balu@lifehub.local',
-              displayName: state.profile.name || 'Balu'
-            },
-            pubKeyCredParams: [{ alg: -7, type: 'public-key' }, { alg: -257, type: 'public-key' }],
-            authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'preferred' },
+            user: { id: new Uint8Array([1, 2, 3, 4]), name: 'lifehub@user', displayName: state.name },
+            pubKeyCredParams: [{ type: 'public-key', alg: -7 }],
             timeout: 30000
           }
         });
-        sessionStorage.setItem('life_hub_session', 'passkey-user');
-        document.getElementById('auth-screen').classList.add('hidden');
-        renderNav(); updateClock(); renderMain();
-        showToast('Unlocked with Passkey!');
+        localStorage.setItem('life_hub_bio_enabled', '1');
+        finishLogin();
       } catch (err) {
-        errEl.textContent = err.message || 'Passkey verification failed or was cancelled. Please use your email and password.';
-        errEl.classList.remove('hidden');
+        msgEl.className = 'mt-4 min-h-[1.25rem] text-xs text-amber-300';
+        msgEl.textContent = 'Biometrics are blocked inside the preview frame. Tap "Skip for Now" here—it works once hosted on your phone!';
       }
     }
 
-    function handleSocialLogin(provider) {
-      const errEl = document.getElementById('auth-error');
-      errEl.textContent = `${provider} Sign-In requires a live OAuth backend (Firebase or Supabase) for real authorization. Please use Email & Password below for now.`;
-      errEl.classList.remove('hidden');
-      showToast(`${provider} OAuth not connected yet`);
+    function finishLogin() {
+      sessionStorage.setItem('life_hub_unlocked', '1');
+      document.getElementById('auth-overlay').classList.add('hidden');
+      updateHeaderVisibility();
+      lucide.createIcons();
     }
 
-    async function handleAuthSubmit(e) { e.preventDefault(); const name=(document.getElementById('auth-name').value||'').trim(), email=(document.getElementById('auth-email').value||'').trim().toLowerCase(), pw=document.getElementById('auth-password').value, h=await hashPassword(pw); if(authMode==='signup'){ localStorage.setItem('life_hub_account', JSON.stringify({name:name||'Balu',email,pwHash:h})); sessionStorage.setItem('life_hub_session', email); state.profile.name=name||'Balu'; saveState(); } else { const u=getStoredUser(); if(!u||u.email!==email||u.pwHash!==h){ document.getElementById('auth-error').textContent='Invalid login'; document.getElementById('auth-error').classList.remove('hidden'); return; } sessionStorage.setItem('life_hub_session', email); } document.getElementById('auth-screen').classList.add('hidden'); renderNav(); updateClock(); renderMain(); }
-    function signOutApp() { sessionStorage.removeItem('life_hub_session'); setAuthMode(getStoredUser()?'login':'signup'); document.getElementById('auth-screen').classList.remove('hidden'); }
+    function lockApp() {
+      sessionStorage.removeItem('life_hub_unlocked');
+      document.getElementById('auth-overlay').classList.remove('hidden');
+      showAuthStep('phone');
+    }
 
-    applyTheme(state.profile.theme); applyFontStyle(state.profile.fontStyle); applyGlassOpacity(state.profile.glassOpacity);
-    updateClock(); setInterval(updateClock, 1000); renderNav(); renderMain();
-    if (REQUIRE_LOGIN) { const u=getStoredUser(); if(!u||sessionStorage.getItem('life_hub_session')!==u.email){ setAuthMode(u?'login':'signup'); document.getElementById('auth-screen').classList.remove('hidden'); } }
+    /* ---------------- APPEARANCE & HEADER ---------------- */
+    function applyAppearance() {
+      document.body.dataset.theme = state.theme;
+      document.documentElement.style.setProperty('--glass-alpha', (state.glassOpacity / 100).toFixed(2));
+      document.documentElement.style.setProperty('--font-family', `'${state.font}', system-ui, sans-serif`);
+    }
+
+    function updateClock() {
+      const now = new Date();
+      const hr = now.getHours();
+      const greetKey = hr < 12 ? 'morning' : hr < 18 ? 'afternoon' : 'evening';
+      document.getElementById('header-greeting').textContent = `${t(greetKey)}, ${state.name}`;
+      const dateStr = now.toLocaleDateString('en-SG', { weekday: 'short', day: '2-digit', month: 'short' });
+      const timeStr = now.toLocaleTimeString('en-SG', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      document.getElementById('header-clock').textContent = `${dateStr}, ${timeStr}`;
+    }
+
+    function updateHeaderVisibility() {
+      const header = document.getElementById('top-header');
+      const content = document.getElementById('app-content');
+      if (currentTab === 'home') {
+        header.classList.remove('hidden-tab');
+        content.style.paddingTop = '112px';
+      } else {
+        header.classList.add('hidden-tab');
+        content.style.paddingTop = 'max(24px, env(safe-area-inset-top))';
+      }
+    }
+
+    function handleScrollCompact() {
+      const y = window.scrollY || document.documentElement.scrollTop || 0;
+      const header = document.getElementById('top-header');
+      const nav = document.getElementById('floating-nav');
+      if (currentTab === 'home') {
+        header.classList.toggle('compact', y > 24);
+      } else {
+        header.classList.remove('compact');
+      }
+      nav.classList.toggle('nav-compact', y > 24);
+    }
+
+    /* ---------------- NAVIGATION ---------------- */
+    const TABS = [
+      { id: 'home', icon: 'home', mobile: true },
+      { id: 'work', icon: 'briefcase', mobile: true },
+      { id: 'finance', icon: 'wallet', mobile: true },
+      { id: 'assistant', icon: 'sparkles', mobile: false },
+      { id: 'wellness', icon: 'heart-pulse', mobile: false },
+      { id: 'settings', icon: 'settings', mobile: true }
+    ];
+
+    function switchTab(id) {
+      currentTab = id;
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      updateHeaderVisibility();
+      renderNav();
+      renderMain();
+      handleScrollCompact();
+    }
+
+    function renderNav() {
+      const sidebar = document.getElementById('sidebar-nav');
+      const mobile = document.getElementById('floating-nav');
+      sidebar.innerHTML = TABS.map(tab => `
+        <button onclick="switchTab('${tab.id}')" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-medium ${currentTab === tab.id ? 'active' : 'text-slate-300 hover:bg-white/10'}">
+          <i data-lucide="${tab.icon}" class="w-4 h-4"></i>
+          <span>${t(tab.id)}</span>
+        </button>
+      `).join('');
+
+      mobile.innerHTML = TABS.filter(x => x.mobile).map(tab => `
+        <button onclick="switchTab('${tab.id}')" class="nav-btn flex items-center gap-1.5 px-4 py-2.5 rounded-full text-xs font-medium ${currentTab === tab.id ? 'active' : 'text-slate-300'}">
+          <i data-lucide="${tab.icon}" class="w-4 h-4"></i>
+          <span>${t(tab.id)}</span>
+        </button>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    /* ---------------- VIEWS ---------------- */
+    function renderMain() {
+      const el = document.getElementById('view-container');
+      try {
+        if (currentTab === 'home') el.innerHTML = viewHome();
+        else if (currentTab === 'work') el.innerHTML = viewWork();
+        else if (currentTab === 'finance') el.innerHTML = viewFinance();
+        else if (currentTab === 'assistant') el.innerHTML = viewAssistant();
+        else if (currentTab === 'wellness') el.innerHTML = viewWellness();
+        else if (currentTab === 'settings') el.innerHTML = viewSettings();
+      } catch (e) {
+        el.innerHTML = `<div class="glass rounded-3xl p-6 text-sm text-rose-300">Error rendering view: ${e.message}</div>`;
+      }
+      lucide.createIcons();
+    }
+
+    function viewHome() {
+      const doneCount = state.tasks.filter(x => x.done).length;
+      return `
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="glass rounded-3xl p-5">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-[11px] font-semibold uppercase tracking-wider text-sky-400">Today's Shift</span>
+              <span class="rounded-full bg-emerald-500/20 text-emerald-300 px-2.5 py-0.5 text-[11px] font-medium">${state.todayShift.status}</span>
+            </div>
+            <div class="text-xl font-bold">${state.todayShift.label}</div>
+            <div class="text-xs text-slate-300 mt-1">${state.todayShift.time}</div>
+          </div>
+          <div class="glass rounded-3xl p-5">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-[11px] font-semibold uppercase tracking-wider text-purple-400">Tomorrow's Shift</span>
+              <span class="rounded-full bg-white/10 text-slate-200 px-2.5 py-0.5 text-[11px] font-medium">${state.tomorrowShift.status}</span>
+            </div>
+            <div class="text-xl font-bold">${state.tomorrowShift.label}</div>
+            <div class="text-xs text-slate-300 mt-1">${state.tomorrowShift.time}</div>
+          </div>
+        </div>
+
+        <div class="glass rounded-3xl p-5">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="font-bold">Today's Planner</h2>
+            <span class="text-xs text-slate-300">${doneCount}/${state.tasks.length} done</span>
+          </div>
+          <div class="space-y-2.5">
+            ${state.tasks.map(task => `
+              <button onclick="toggleTask(${task.id})" class="w-full flex items-center gap-3 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 px-4 py-3 text-left transition">
+                <span class="h-5 w-5 rounded-full flex items-center justify-center ${task.done ? 'bg-emerald-500 text-slate-950' : 'border border-slate-400'}">
+                  ${task.done ? '<i data-lucide="check" class="w-3.5 h-3.5"></i>' : ''}
+                </span>
+                <span class="text-sm ${task.done ? 'line-through text-slate-400' : 'text-slate-100'}">${task.text}</span>
+              </button>
+            `).join('')}
+          </div>
+          <div class="mt-4 flex gap-2">
+            <input id="new-task-input" placeholder="Add a quick task..." class="flex-1 rounded-2xl bg-white/10 border border-white/15 px-4 py-2.5 text-sm outline-none focus:border-sky-400" />
+            <button onclick="addTask()" class="rounded-2xl bg-sky-500 hover:bg-sky-400 px-4 py-2.5 text-sm font-semibold text-white">Add</button>
+          </div>
+        </div>
+
+        <div class="glass rounded-3xl p-5 flex flex-wrap gap-2">
+          <button onclick="exportICS()" class="rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 px-4 py-2.5 text-xs font-medium">+ Outlook / Apple Calendar (.ics)</button>
+          <button onclick="copyReminders()" class="rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 px-4 py-2.5 text-xs font-medium">Copy for Reminders</button>
+        </div>
+      `;
+    }
+
+    function viewWork() {
+      const totalOT = state.weekShifts.reduce((a, b) => a + b.ot, 0);
+      const phDays = state.weekShifts.filter(x => x.ph).length;
+      const estPay = totalOT * state.otRate + phDays * state.phBonus;
+      const maxVal = Math.max(...state.weekShifts.map(s => s.hrs + s.ot), 10);
+
+      return `
+        <div class="glass rounded-3xl p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <h2 class="text-lg font-bold">Weekly Shift & OT Overview</h2>
+              <p class="text-xs text-slate-300">Tap any day bar to add +1h OT • Purple glow = SG Public Holiday</p>
+            </div>
+            <span class="rounded-full bg-emerald-500/20 border border-emerald-400/30 px-3 py-1 text-xs font-semibold text-emerald-300">
+              Est. OT + PH: SGD ${estPay.toFixed(2)}
+            </span>
+          </div>
+
+          <div class="grid grid-cols-7 gap-2 items-end h-44 pt-4">
+            ${state.weekShifts.map((s, idx) => {
+              const pct = Math.max(12, Math.round(((s.hrs + s.ot) / maxVal) * 100));
+              return `
+                <button onclick="addOtHour(${idx})" class="flex flex-col items-center gap-2 h-full justify-end group">
+                  <span class="text-[10px] text-slate-300">${s.ot ? `+${s.ot}h` : `${s.hrs}h`}</span>
+                  <div class="w-full rounded-xl transition group-hover:opacity-90 ${s.ph ? 'bg-gradient-to-t from-amber-500 to-fuchsia-500 ring-2 ring-amber-300/60' : 'bg-gradient-to-t from-sky-500 to-purple-500'}" style="height:${pct}%"></div>
+                  <span class="text-[11px] font-medium ${s.ph ? 'text-amber-300' : 'text-slate-300'}">${s.day}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+
+        <div class="glass rounded-3xl p-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs text-slate-300 mb-1.5">Manual OT Rate (SGD / hr)</label>
+            <input type="number" step="0.5" value="${state.otRate}" onchange="updateRate('otRate', this.value)"
+              class="w-full rounded-2xl bg-white/10 border border-white/15 px-4 py-2.5 text-sm outline-none focus:border-sky-400" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-300 mb-1.5">SG Public Holiday Bonus (SGD / day)</label>
+            <input type="number" step="1" value="${state.phBonus}" onchange="updateRate('phBonus', this.value)"
+              class="w-full rounded-2xl bg-white/10 border border-white/15 px-4 py-2.5 text-sm outline-none focus:border-sky-400" />
+          </div>
+        </div>
+
+        <div class="glass rounded-3xl p-5 flex items-center justify-between gap-4">
+          <div>
+            <h3 class="font-bold">JB ↔ SG Commute Tracker</h3>
+            <p class="text-xs text-slate-300 mt-0.5">${state.commuteStart ? 'Trip in progress...' : `Logged trips: ${state.commuteLogs.length}`}</p>
+          </div>
+          <button onclick="toggleCommute()" class="rounded-2xl ${state.commuteStart ? 'bg-rose-500' : 'bg-sky-500'} px-5 py-2.5 text-sm font-semibold text-white">
+            ${state.commuteStart ? 'End Trip' : 'Start Trip'}
+          </button>
+        </div>
+      `;
+    }
+
+    function viewFinance() {
+      const pending = state.bills.filter(b => b.status === 'pending').reduce((a, b) => a + b.amount, 0);
+      const paid = state.bills.filter(b => b.status === 'paid').reduce((a, b) => a + b.amount, 0);
+      const myrEst = (state.sgdSalary * state.fxRate).toFixed(2);
+
+      return `
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="glass rounded-3xl p-5">
+            <div class="text-xs text-slate-300">Pending Bills</div>
+            <div class="text-2xl font-bold text-amber-300 mt-1">${fmtMoney(pending)}</div>
+          </div>
+          <div class="glass rounded-3xl p-5">
+            <div class="text-xs text-slate-300">Paid This Month</div>
+            <div class="text-2xl font-bold text-emerald-300 mt-1">${fmtMoney(paid)}</div>
+          </div>
+        </div>
+
+        <div class="glass rounded-3xl p-5">
+          <h3 class="font-bold mb-3">SGD ↔ MYR Payslip Estimator</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+            <div>
+              <label class="text-xs text-slate-300">Salary (SGD)</label>
+              <input type="number" value="${state.sgdSalary}" onchange="updateRate('sgdSalary', this.value)" class="mt-1 w-full rounded-2xl bg-white/10 border border-white/15 px-3 py-2 text-sm outline-none" />
+            </div>
+            <div>
+              <label class="text-xs text-slate-300">FX Rate</label>
+              <input type="number" step="0.01" value="${state.fxRate}" onchange="updateRate('fxRate', this.value)" class="mt-1 w-full rounded-2xl bg-white/10 border border-white/15 px-3 py-2 text-sm outline-none" />
+            </div>
+            <div class="rounded-2xl bg-emerald-500/15 border border-emerald-400/30 px-4 py-2.5 text-center">
+              <div class="text-[10px] text-emerald-200 uppercase">Estimated MYR</div>
+              <div class="font-bold text-emerald-300">RM ${myrEst}</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="glass rounded-3xl p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <h2 class="font-bold">Monthly Commitments</h2>
+            <div class="flex gap-2">
+              <button onclick="exportCSV()" class="rounded-xl bg-white/10 px-3 py-1.5 text-xs hover:bg-white/15">Excel (.csv)</button>
+              <button onclick="copyWhatsApp()" class="rounded-xl bg-emerald-500/20 text-emerald-300 px-3 py-1.5 text-xs">WhatsApp List</button>
+            </div>
+          </div>
+          <div class="space-y-2.5">
+            ${state.bills.map(b => `
+              <div class="flex items-center justify-between rounded-2xl bg-white/5 border border-white/10 px-4 py-3">
+                <div>
+                  <div class="font-medium text-sm">${b.name}</div>
+                  <div class="text-xs text-slate-400">${fmtMoney(b.amount)}</div>
+                </div>
+                <div class="flex items-center gap-2">
+                  <button onclick="toggleBill(${b.id})" class="rounded-full px-3 py-1 text-xs font-semibold ${b.status === 'paid' ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300'}">
+                    ${b.status === 'paid' ? 'Paid' : 'Mark Paid'}
+                  </button>
+                  <button onclick="deleteBill(${b.id})" class="text-slate-400 hover:text-rose-400 p-1"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+          <div class="mt-4 flex flex-wrap gap-2">
+            <input id="bill-name" placeholder="Bill name" class="flex-1 min-w-[140px] rounded-2xl bg-white/10 border border-white/15 px-3 py-2 text-sm outline-none" />
+            <input id="bill-amt" type="number" placeholder="Amount" class="w-28 rounded-2xl bg-white/10 border border-white/15 px-3 py-2 text-sm outline-none" />
+            <button onclick="addBill()" class="rounded-2xl bg-sky-500 px-4 py-2 text-sm font-semibold text-white">Add</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function viewAssistant() {
+      const doneTasks = state.tasks.filter(x => x.done).length;
+      const doneHabits = state.habits.filter(x => x.done).length;
+      return `
+        <div class="glass rounded-3xl p-6 space-y-3">
+          <h2 class="text-lg font-bold">Weekly Review Summary</h2>
+          <p class="text-sm text-slate-300">Auto-calculated from your live Life Hub data:</p>
+          <ul class="space-y-2 text-sm text-slate-200 list-disc pl-5">
+            <li>Planner Tasks Completed: <strong>${doneTasks} / ${state.tasks.length}</strong></li>
+            <li>Wellness Habits Done: <strong>${doneHabits} / ${state.habits.length}</strong></li>
+            <li>Logged Commute Trips: <strong>${state.commuteLogs.length}</strong></li>
+          </ul>
+        </div>
+      `;
+    }
+
+    function viewWellness() {
+      return `
+        <div class="glass rounded-3xl p-6">
+          <h2 class="text-lg font-bold mb-4">Daily Wellness & Habits</h2>
+          <div class="space-y-2.5">
+            ${state.habits.map(h => `
+              <button onclick="toggleHabit(${h.id})" class="w-full flex items-center justify-between rounded-2xl bg-white/5 border border-white/10 px-4 py-3 text-left">
+                <span class="text-sm">${h.name}</span>
+                <span class="rounded-full px-3 py-1 text-xs font-semibold ${h.done ? 'bg-emerald-500/20 text-emerald-300' : 'bg-white/10 text-slate-300'}">${h.done ? 'Done' : 'Pending'}</span>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function viewSettings() {
+      return `
+        <div class="glass rounded-3xl p-6 space-y-5">
+          <h2 class="text-lg font-bold">Settings</h2>
+
+          <div>
+            <label class="block text-xs text-slate-300 mb-1.5">Display Name</label>
+            <input value="${state.name}" onchange="updateSetting('name', this.value)" class="w-full rounded-2xl bg-white/10 border border-white/15 px-4 py-2.5 text-sm outline-none" />
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-xs text-slate-300 mb-1.5">Language</label>
+              <select onchange="updateSetting('lang', this.value)" class="w-full rounded-2xl bg-white/10 border border-white/15 px-3 py-2.5 text-sm text-white outline-none">
+                <option value="en" class="text-slate-900" ${state.lang === 'en' ? 'selected' : ''}>English</option>
+                <option value="ms" class="text-slate-900" ${state.lang === 'ms' ? 'selected' : ''}>Bahasa Melayu</option>
+                <option value="ta" class="text-slate-900" ${state.lang === 'ta' ? 'selected' : ''}>Tamil</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs text-slate-300 mb-1.5">Currency</label>
+              <select onchange="updateSetting('currency', this.value)" class="w-full rounded-2xl bg-white/10 border border-white/15 px-3 py-2.5 text-sm text-white outline-none">
+                ${['MYR', 'SGD', 'USD', 'INR'].map(c => `<option value="${c}" class="text-slate-900" ${state.currency === c ? 'selected' : ''}>${c}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs text-slate-300 mb-1.5">Theme</label>
+              <select onchange="updateSetting('theme', this.value)" class="w-full rounded-2xl bg-white/10 border border-white/15 px-3 py-2.5 text-sm text-white outline-none">
+                <option value="aurora" class="text-slate-900" ${state.theme === 'aurora' ? 'selected' : ''}>Aurora Glass</option>
+                <option value="midnight" class="text-slate-900" ${state.theme === 'midnight' ? 'selected' : ''}>Midnight OLED</option>
+                <option value="batik-emerald" class="text-slate-900" ${state.theme === 'batik-emerald' ? 'selected' : ''}>Batik Emerald</option>
+                <option value="batik-royal" class="text-slate-900" ${state.theme === 'batik-royal' ? 'selected' : ''}>Batik Royal</option>
+                <option value="batik-sunset" class="text-slate-900" ${state.theme === 'batik-sunset' ? 'selected' : ''}>Batik Sunset</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs text-slate-300 mb-1.5">Font Style (10 Google Fonts)</label>
+            <select onchange="updateSetting('font', this.value)" class="w-full rounded-2xl bg-white/10 border border-white/15 px-3 py-2.5 text-sm text-white outline-none">
+              ${FONTS.map(f => `<option value="${f}" class="text-slate-900" ${state.font === f ? 'selected' : ''}>${f}</option>`).join('')}
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs text-slate-300 mb-1.5">Liquid Glass Opacity (${state.glassOpacity}%)</label>
+            <input type="range" min="4" max="28" value="${state.glassOpacity}" oninput="updateSetting('glassOpacity', Number(this.value))" class="w-full accent-sky-400" />
+          </div>
+
+          <div class="pt-4 border-t border-white/10">
+            <div class="text-xs text-slate-300 mb-2.5">Backup & Restore (Cloud Drive / Files)</div>
+            <div class="grid grid-cols-3 gap-2.5">
+              <button onclick="cloudBackup('OneDrive', 'https://onedrive.live.com/')" class="rounded-2xl bg-white/10 hover:bg-white/15 py-2.5 text-xs font-semibold">OneDrive</button>
+              <button onclick="cloudBackup('Google Drive', 'https://drive.google.com/')" class="rounded-2xl bg-white/10 hover:bg-white/15 py-2.5 text-xs font-semibold">Google Drive</button>
+              <button onclick="cloudBackup('iCloud Drive', 'https://www.icloud.com/iclouddrive/')" class="rounded-2xl bg-white/10 hover:bg-white/15 py-2.5 text-xs font-semibold">iCloud Drive</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /* ---------------- ACTIONS ---------------- */
+    function toggleTask(id) {
+      const tItem = state.tasks.find(x => x.id === id);
+      if (tItem) tItem.done = !tItem.done;
+      saveState(); renderMain();
+    }
+    function addTask() {
+      const inp = document.getElementById('new-task-input');
+      if (!inp || !inp.value.trim()) return;
+      state.tasks.push({ id: Date.now(), text: inp.value.trim(), done: false });
+      saveState(); renderMain();
+    }
+    function addOtHour(idx) {
+      state.weekShifts[idx].ot = (state.weekShifts[idx].ot + 1) % 6;
+      saveState(); renderMain();
+    }
+    function updateRate(key, val) {
+      state[key] = parseFloat(val) || 0;
+      saveState(); renderMain();
+    }
+    function toggleCommute() {
+      if (state.commuteStart) {
+        state.commuteLogs.push({ start: state.commuteStart, end: Date.now() });
+        state.commuteStart = null;
+      } else {
+        state.commuteStart = Date.now();
+      }
+      saveState(); renderMain();
+    }
+    function toggleBill(id) {
+      const b = state.bills.find(x => x.id === id);
+      if (b) b.status = b.status === 'paid' ? 'pending' : 'paid';
+      saveState(); renderMain();
+    }
+    function deleteBill(id) {
+      state.bills = state.bills.filter(x => x.id !== id);
+      saveState(); renderMain();
+    }
+    function addBill() {
+      const n = document.getElementById('bill-name').value.trim();
+      const a = parseFloat(document.getElementById('bill-amt').value) || 0;
+      if (!n || a <= 0) return;
+      state.bills.push({ id: Date.now(), name: n, amount: a, status: 'pending' });
+      saveState(); renderMain();
+    }
+    function toggleHabit(id) {
+      const h = state.habits.find(x => x.id === id);
+      if (h) h.done = !h.done;
+      saveState(); renderMain();
+    }
+    function updateSetting(key, val) {
+      state[key] = val;
+      saveState();
+      applyAppearance();
+      updateClock();
+      renderNav();
+      if (key !== 'glassOpacity') renderMain();
+    }
+    function exportCSV() {
+      const rows = [['Name', 'Amount', 'Status'], ...state.bills.map(b => [b.name, b.amount, b.status])];
+      const csv = rows.map(r => r.join(',')).join('\n');
+      downloadFile('life-hub-bills.csv', csv, 'text/csv');
+    }
+    function copyWhatsApp() {
+      const text = state.bills.map(b => `• ${b.name}: ${fmtMoney(b.amount)} (${b.status})`).join('\n');
+      navigator.clipboard?.writeText(text);
+      alert('Bills list copied for WhatsApp!');
+    }
+    function exportICS() {
+      const ics = `BEGIN:VCALENDAR\nVERSION:2.0\nBEGIN:VEVENT\nSUMMARY:${state.todayShift.label}\nDESCRIPTION:${state.todayShift.time}\nEND:VEVENT\nEND:VCALENDAR`;
+      downloadFile('life-hub-shift.ics', ics, 'text/calendar');
+    }
+    function copyReminders() {
+      const text = state.tasks.map(t => `${t.done ? '[x]' : '[ ]'} ${t.text}`).join('\n');
+      navigator.clipboard?.writeText(text);
+      alert('Planner tasks copied for Reminders!');
+    }
+    function downloadFile(filename, content, type) {
+      const blob = new Blob([content], { type });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      a.click();
+    }
+    function cloudBackup(name, url) {
+      downloadFile('life-hub-backup.json', JSON.stringify(state, null, 2), 'application/json');
+      window.open(url, '_blank', 'noopener');
+    }
+
+    // Boot
+    window.addEventListener('scroll', handleScrollCompact, { passive: true });
+    if (!REQUIRE_LOGIN || sessionStorage.getItem('life_hub_unlocked') === '1') {
+      document.getElementById('auth-overlay').classList.add('hidden');
+    }
+    applyAppearance();
+    updateClock();
+    setInterval(updateClock, 1000);
+    updateHeaderVisibility();
+    renderNav();
+    renderMain();
+    handleScrollCompact();
   </script>
 </body>
 </html>
